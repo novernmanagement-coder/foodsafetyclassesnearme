@@ -8,6 +8,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-7LZJPMG119');
+  gtag('config', 'AW-18468649525');   // Google Ads (12/5/2026): FSCNM lead conversions
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -226,6 +227,11 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-pid][data-act]');
     if (a) mp('Compare Tap', { provider_id: a.dataset.pid, action: a.dataset.act });
+    // Google Ads lead conversion (12/5/2026): a student taps Book / Request / Sign up, Call or See website
+    // on a provider. Counted once per ad click (set to "One" in Google Ads).
+    if (a && ['book', 'call', 'website'].includes(a.dataset.act) && typeof gtag === 'function') {
+      gtag('event', 'conversion', { send_to: 'AW-18468649525/EAkOCO_djcYdELX0xOZE', transport_type: 'beacon' });
+    }
   });
   // 11/23/2026: the business is the headline. No business: "Independent" with the person's name underneath.
   // Outside providers are companies already. p.name stays as is (the lead form matches on it).
