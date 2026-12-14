@@ -239,7 +239,13 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   // 11/23/2026: the business is the headline. No business: "Independent" with the person's name underneath.
   // Outside providers are companies already. p.name stays as is (the lead form matches on it).
   const head = p => p.outside ? p.name : (p.company || 'Independent Instructor');
-  const sub = p => (p.outside || p.company || !p.person) ? '' : p.person;   // company cards: name only; Independent: person's name underneath
+  // 12/14/2026: FSME online card says it's the same official ServSafe exam, and how much cheaper than ServSafe direct
+  const fsmeSub = p => {
+    const ss = PROVIDERS.find(x => x.id === 'servsafe-direct');
+    const save = ss ? (ss.online_price || ss.price) - (p.online_price || p.price) : 0;
+    return 'Official ServSafe exam + certificate' + (save > 0 ? ' \u00b7 save $' + Math.round(save) : '');
+  };
+  const sub = p => p._fsme ? fsmeSub(p) : (p.outside || p.company || !p.person) ? '' : p.person;   // company cards: name only; Independent: person's name underneath
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
   /* ---------- questions ---------- */
