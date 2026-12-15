@@ -170,3 +170,4 @@
 @keyframes bestslide{0%{transform:translateX(-14px);opacity:.55}60%{transform:translateX(6px);opacity:1}100%{transform:translateX(-14px);opacity:.55}}
 @media (prefers-reduced-motion:reduce){.bestarrow svg{animation:none}}
 .sslogo{display:block;height:32px;width:auto;margin:0 auto 4px}.pcard .sslogo{margin:0 0 4px}
+.dlg .sslogo--dlg{float:right;height:60px;width:auto;margin:22px 4px 8px 14px}

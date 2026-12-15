@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=1">
-<link rel="stylesheet" href="/assets/city.css?v=19">
+<link rel="stylesheet" href="/assets/city.css?v=20">
 <style>/* 11/23/2026: Book and Call stacked full width, so "Book class" never gets cut off in narrow panels */
 .actions{flex-direction:column;gap:8px}.actions .btn{flex:0 0 auto;width:100%}.actions .phone{text-align:center}</style>
 </head>
@@ -447,6 +447,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       p.years ? esc(p.years) + ' years teaching' : ''
     ].filter(Boolean).map(li);
     $('#dlg-body').innerHTML =
+      ssLogo(p).replace('class="sslogo"', 'class="sslogo sslogo--dlg"').replace('height="32"', 'height="60"') +   // 12/15/2026
       (sub(p) ? '<p class="eyebrow">' + esc(sub(p)) + '</p>' : '') +
       '<h3 id="dlg-t">' + esc(head(p)) + '</h3>' +
       (p.bio ? '<h4>About</h4><p class="dlg__about" style="margin:0 0 14px;line-height:1.5;white-space:pre-line">' + esc(String(p.bio).trim()) + '</p>' : '') +
