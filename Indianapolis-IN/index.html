@@ -396,6 +396,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       ['Price', f => Number.isFinite(f.price) ? money(f.price) : '<span class="no">Ask</span>'],
       // 12/15/2026: what the price buys (exam + study materials), the same for every column
       ['Included', f => {
+        if (/food safety made easy/i.test(f.p.company || '')) return '<span class="incl">Exam + Study app (iOS or Android)</span>';   // 12/15/2026
         const bits = (f.p.includes_exam ? ['Exam'] : []).concat(typeof f.p.includes_book === 'string'
           ? f.p.includes_book.split(';').map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean) : []);
         return bits.length ? '<span class="incl">' + bits.map(esc).join(' + ') + '</span>' : no('Ask');
@@ -448,6 +449,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       Number.isFinite(f.price) ? 'Price: ' + money(f.price) : '',
       p.class_hours ? 'Class length: ' + esc(p.class_hours) + ' hours' : '',
       p.includes_exam ? 'Exam included' : '',
+      /food safety made easy/i.test(p.company || '') ? 'Study options: Study app (iOS or Android)' :
       typeof p.includes_book === 'string' ? 'Study options: ' + p.includes_book.split(';').map(s => esc(s.trim())).join(', ') : '',
       p.results ? 'Results: ' + esc(p.results) : '',
       p.languages && p.languages.length ? 'Languages: ' + esc(p.languages.join(', ')) : '',
