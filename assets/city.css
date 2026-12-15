@@ -171,3 +171,4 @@
 @media (prefers-reduced-motion:reduce){.bestarrow svg{animation:none}}
 .sslogo{display:block;height:32px;width:auto;margin:0 auto 4px}.pcard .sslogo{margin:0 0 4px}
 .dlg .sslogo--dlg{float:right;height:60px;width:auto;margin:22px 4px 8px 14px}
+.incl{font-size:14px;line-height:1.4}
