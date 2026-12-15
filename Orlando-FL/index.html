@@ -405,7 +405,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
           '</div>' + (f.p.outside ? '<p class="checked">Details last checked ' + fmt(parse(f.p.last_checked)) + '</p>' : '')]
     ];
     let h = '<thead><tr><th class="rowh"><div class="bestarrow" aria-hidden="true"><span>' + (list.length >= 5 ? 'Top 5 choices' : 'Your choices') + '</span><svg viewBox="0 0 120 40"><path d="M0 14h88V2l32 18-32 18V26H0z"/></svg></div></th>' + list.map((f, i) =>
-      '<th class="pc' + i + (i === 0 ? ' top' : '') + '"><div class="phd">' + ssLogo(f.p) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
+      '<th class="pc' + i + (i === 0 ? ' top' : '') + '"><div class="phd"><div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div></div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</th>').join('') + '</tr></thead><tbody>';
     rows.forEach(([label, fn]) => {
@@ -416,7 +416,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     // Phones (11/21/2026): the same providers as stacked cards, one per row, instead of narrow columns
     $('#pcards').innerHTML = list.map((f, i) =>
       '<article class="pcard pc' + i + (i === 0 ? ' pcard--top' : '') + '">' +
-      '<div class="pcard__head"><div>' + ssLogo(f.p) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
+      '<div class="pcard__head"><div><div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</div>' +
       '<div class="pcard__price">' + rows[2][1](f) + '</div></div>' +
