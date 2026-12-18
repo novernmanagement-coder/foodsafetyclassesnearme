@@ -29,6 +29,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=1">
 <link rel="stylesheet" href="/assets/city.css?v=21">
+<style>/* 12/18/2026: no empty space under the names, bigger calendars, stronger dates and prices */
+.cmp thead .phd{min-height:0}.cmp thead .pname{min-height:2.5em;display:flex;align-items:center;justify-content:center}
+.cmp thead th:not(.rowh){padding-top:18px;padding-bottom:16px}.bestarrow{margin-top:26px}
+.mc{max-width:270px;margin:0 auto}.mc__d{font-size:14px;line-height:28px;height:30px}.mc__w{font-size:11px}
+.mc__d--class{background:#1F7A4D;color:#fff}.mc__d--class::after{display:none}
+.cmp .price{font-size:26px;font-weight:700;line-height:1.1}.cmp .nextd{font-size:17px;font-weight:700}
+</style>
 <style>/* 11/23/2026: Book and Call stacked full width, so "Book class" never gets cut off in narrow panels */
 .actions{flex-direction:column;gap:8px}.actions .btn{flex:0 0 auto;width:100%}.actions .phone{text-align:center}</style>
 </head>
@@ -161,7 +168,7 @@
 </div>
 
 <script>
-let PROVIDERS = [{"id": "FSME-FL-00019", "name": "Lois Manda (Food Safety Coaching)", "options": ["In-person classes", "Classes at your business", "Group rates available", "Book a class by appointment"], "type": "instructor", "outside": false, "phone": "(616) 550-4026", "booking_url": "", "location": "Sanford (32771), or at your venue", "miles": 19.2, "comes_to_you": true, "appointment_days": "2", "next_classes": ["2027-01-09", "2027-02-13"], "price": 120, "class_hours": "8", "includes_exam": true, "includes_book": "SafePrep app (free)", "results": "Same day", "languages": ["English"], "years": "4", "last_checked": "2026-12-18", "person": "Lois Manda", "company": "Food Safety Coaching", "verified": true, "source": "manual", "bio": "I've been training managers since 2022. I teach individuals or groups. I can come to your venue if that is preferred. If an advertised class date doesn't work for you, contact me to arrange something that works for both of us."}, {"id": "fsa-training", "name": "FSA Training", "type": "center", "outside": true, "phone": "(888) 372-3232", "booking_url": "https://fsatraining.com/", "location": "Fairfield Inn & Suites, International Drive / Convention Center", "miles": 8.5, "comes_to_you": false, "appointment_days": "", "next_classes": ["2026-12-14"], "price": 168, "class_hours": "5", "includes_exam": true, "includes_book": "Study guide (English or Spanish);24-hour online course access;80-question practice exam;Exam in 6 languages", "results": "", "languages": ["English"], "years": "19", "last_checked": "2026-12-12"}, {"id": "on-the-fly-food-safety", "name": "On The Fly Food Safety", "type": "center", "outside": true, "phone": "(904) 923-2577", "booking_url": "https://ontheflyfoodsafety.com/", "location": "Comes to you anywhere in Florida, including Orlando", "miles": null, "comes_to_you": true, "appointment_days": "", "next_classes": [], "price": null, "class_hours": "", "includes_exam": true, "includes_book": null, "results": "", "languages": ["English"], "years": "", "last_checked": "2026-12-12"}, {"id": "servsafe-direct", "name": "ServSafe", "company": "ServSafe", "person": "", "type": "center", "outside": false, "online": true, "online_only": true, "online_price": 179, "online_url": "https://www.servsafe.com/access/SS/Catalog/ProductDetail/SSMCT7XONLPROC", "options": ["8-hour online course", "Online exam with a remote proctor"], "phone": "", "booking_url": "https://www.servsafe.com/access/SS/Catalog/ProductDetail/SSMCT7XONLPROC", "location": "", "miles": null, "comes_to_you": false, "appointment_days": "", "next_classes": [], "price": 179, "class_hours": "8", "includes_exam": true, "includes_book": "8-hour online course", "results": "", "languages": ["English", "Spanish", "Chinese", "French Canadian"], "years": "", "last_checked": "2026-11-23", "verified": false, "source": "manual", "online_exam": ["proctoru"]}];
+let PROVIDERS = [{"id": "FSME-FL-00019", "name": "Lois Manda (Food Safety Coaching)", "options": ["In-person classes", "Classes at your business", "Group rates available", "Book a class by appointment"], "type": "instructor", "outside": false, "phone": "(616) 550-4026", "booking_url": "", "location": "Sanford (32771), or at your venue", "miles": 19.2, "comes_to_you": true, "appointment_days": "2", "next_classes": ["2027-01-09", "2027-02-13"], "price": 120, "class_hours": "8", "includes_exam": true, "includes_book": "SafePrep app (free)", "results": "Same day", "languages": ["English"], "years": "4", "last_checked": "2026-12-18", "person": "Lois Manda", "company": "Food Safety Coaching", "verified": true, "source": "manual", "bio": "I've been training managers since 2022. I teach individuals or groups. I can come to your venue if that is preferred. If an advertised class date doesn't work for you, contact me to arrange something that works for both of us.", "where": "Sanford, or at your business"}, {"id": "sustainability-management-services", "name": "Sustainability Management Services", "type": "center", "outside": true, "phone": "(321) 300-3678", "booking_url": "https://www.sustainabilitymanagementservices.com/pricing-packages/p/food-manager-public-instructor-lead-class-with-proctored-exam", "location": "Staybridge Suites Orlando Airport, 7450 Augusta National Dr", "miles": 7.5, "comes_to_you": false, "appointment_days": "", "next_classes": ["2026-12-21"], "price": 158, "class_hours": "4", "includes_exam": true, "includes_book": "Online study materials;Practice exam", "results": "", "languages": ["English"], "years": "", "last_checked": "2026-12-18", "where": "Orlando Airport"}, {"id": "fsa-training", "name": "FSA Training", "type": "center", "outside": true, "phone": "(888) 372-3232", "booking_url": "https://fsatraining.com/food-manager-certification-orlando-fl/", "location": "Fairfield Inn & Suites, International Drive / Convention Center", "miles": 8.5, "comes_to_you": false, "appointment_days": "", "next_classes": ["2027-01-11", "2027-02-08", "2027-03-08"], "price": 168, "class_hours": "5", "includes_exam": true, "includes_book": "Study guide;Practice exam", "results": "", "languages": ["English"], "years": "19", "last_checked": "2026-12-18", "where": "International Drive"}, {"id": "servsafe-direct", "name": "ServSafe", "company": "ServSafe", "person": "", "type": "center", "outside": false, "online": true, "online_only": true, "online_price": 179, "online_url": "https://www.servsafe.com/access/SS/Catalog/ProductDetail/SSMCT7XONLPROC", "options": ["8-hour online course", "Online exam with a remote proctor"], "phone": "", "booking_url": "https://www.servsafe.com/access/SS/Catalog/ProductDetail/SSMCT7XONLPROC", "location": "", "miles": null, "comes_to_you": false, "appointment_days": "", "next_classes": [], "price": 179, "class_hours": "8", "includes_exam": true, "includes_book": "8-hour online course", "results": "", "languages": ["English", "Spanish", "Chinese", "French Canadian"], "years": "", "last_checked": "2026-11-23", "verified": false, "source": "manual", "online_exam": ["proctoru"]}];
 const ONLINE_URL = 'https://foodsafetymadeeasy.com/servsafe-at-home/';
 // 11/26/2026: our own FSME city page is ALWAYS one of the online options on every comparison page.
 // Set this to the city's FSME page; no FSME page for the city yet = leave it as ONLINE_URL (/servsafe-at-home/).
@@ -395,10 +402,11 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       ['Next class', f => {
         const bits = [];
         if (f.appt !== null && !f.dates.length) bits.push(f.p._online ? 'Any day' : 'By appointment');
-        if (f.dates.length) bits.push(fmt(f.dates[0]));
+        if (f.dates.length) bits.push('<span class="nextd">' + fmt(f.dates[0]) + '</span>');
         return bits.join('<br>') || no('Ask');
       }],
-      ['Price', f => Number.isFinite(f.price) ? money(f.price) : '<span class="no">Ask</span>'],
+      ['Where', f => f.p._online ? 'Online, from anywhere' : f.p.where ? esc(f.p.where) : f.p.location ? esc(f.p.location) : no('Ask')],   // 12/18/2026
+      ['Price', f => Number.isFinite(f.price) ? '<span class="price">' + money(f.price) + '</span>' : '<span class="no">Ask</span>'],
       // 12/15/2026: what the price buys (exam + study materials), the same for every column
       ['Included', f => {
         if (/food safety made easy/i.test(f.p.company || '')) return '<span class="incl">Exam + Study app (iOS or Android)</span>';   // 12/15/2026
@@ -426,11 +434,12 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       '<div class="pcard__head"><div><div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</div>' +
-      '<div class="pcard__price">' + rows[2][1](f) + '</div></div>' +
+      '<div class="pcard__price">' + rows[3][1](f) + '</div></div>' +
       '<div class="pcard__when"><span class="pcard__lbl">Next class</span> ' + rows[1][1](f) + '</div>' +
       rows[0][1](f) +
-      '<div class="pcard__when"><span class="pcard__lbl">Included</span> ' + rows[3][1](f) + '</div>' +
-      '<div class="pcard__foot">' + rows[4][1](f) +
+      '<div class="pcard__when"><span class="pcard__lbl">Included</span> ' + rows[4][1](f) + '</div>' +
+      '<div class="pcard__when"><span class="pcard__lbl">Where</span> ' + rows[2][1](f) + '</div>' +
+      '<div class="pcard__foot">' + rows[5][1](f) +
       '<button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></div>' +
       '</article>').join('');
     $$('[data-det]', $('#results')).forEach(b => b.addEventListener('click', () => details(list.find(f => f.p.id === b.dataset.det))));
@@ -483,13 +492,16 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       return '<div class="mc mc--none">' + (f.p._online ? '<p>' + oxOf(f.p).map(k => OX[k].cell).join('<br>or ') + '</p>' : (f.appt !== null ? '<p>Schedules by appointment</p>' : '') + btn) + '</div>';
     }
     const on = new Set(f.dates.map(key));
-    const start = new Date(today.getTime() - today.getDay() * DAY);   // Sunday of this week
-    const end = new Date(start.getTime() + 20 * DAY);
+    const sunday = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+    const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    let start = sunday(today);   // Sunday of this week
+    if (f.dates[0] > plus(start, 20)) start = sunday(f.dates[0]);   // 12/18/2026: first class is further out, so open on that week (never an empty calendar)
+    const end = plus(start, 20);
     const m1 = start.toLocaleDateString('en-US', { month: 'short' }), m2 = end.toLocaleDateString('en-US', { month: 'short' });
     let g = '<div class="mc"><div class="mc__m">' + (m1 === m2 ? m1 : m1 + ' – ' + m2) + '</div><div class="mc__g">' +
       ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(w => '<span class="mc__w">' + w + '</span>').join('');
     for (let i = 0; i < 21; i++) {
-      const d = new Date(start.getTime() + i * DAY), k = key(d);
+      const d = plus(start, i), k = key(d);
       const cls = ['mc__d'];
       if (d < today) cls.push('mc__d--past');
       if (k === key(today)) cls.push('mc__d--today');
@@ -497,7 +509,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       g += '<span class="' + cls.join(' ') + '"' + (on.has(k) ? ' title="Class ' + fmt(d) + '"' : '') + '>' + d.getDate() + '</span>';
     }
     g += '</div>';
-    if (!f.dates.some(d => d <= end)) g += '<div class="mc__note">' + (f.appt !== null ? 'By appointment' : f.dates.length ? 'Next: ' + fmt(f.dates[0]) : 'No dates posted') + '</div>';
+    if (f.appt !== null) g += '<div class="mc__note">Or by appointment</div>';
     return g + '</div>';
   }
 
