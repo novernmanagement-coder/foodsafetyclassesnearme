@@ -250,7 +250,9 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     const save = ss ? (ss.online_price || ss.price) - (p.online_price || p.price) : 0;
     return 'Official ServSafe exam + certificate' + (save > 0 ? ' \u00b7 save $' + Math.round(save) : '');
   };
-  const sub = p => p._fsme ? fsmeSub(p) : /food safety made easy/i.test(p.company || '') ? 'Certified ServSafe Instructor & Proctor' : (p.outside || p.company || !p.person) ? '' : p.person;   // company cards: name only; Independent: person's name underneath
+  // 12/21/2026: every provider card carries the ServSafe line (centers plural); ServSafe's own card and FSME's online card keep theirs
+  const certLine = p => /^servsafe$/i.test(p.company || p.name || '') ? '' : p.type === 'center' ? 'Certified ServSafe Instructors' : 'Certified ServSafe Instructor';
+  const sub = p => p._fsme ? fsmeSub(p) : /food safety made easy/i.test(p.company || '') ? 'Certified ServSafe Instructor & Proctor' : (p.outside || p.company || !p.person) ? certLine(p) : (p.person + '\n' + certLine(p));   // company cards: name only; Independent: person's name underneath
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
   /* ---------- questions ---------- */
@@ -462,7 +464,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     ].filter(Boolean).map(li);
     $('#dlg-body').innerHTML =
       ssLogo(p).replace('class="sslogo"', 'class="sslogo sslogo--dlg"').replace('height="32"', 'height="60"') +   // 12/15/2026
-      (sub(p) ? '<p class="eyebrow">' + esc(sub(p)) + '</p>' : '') +
+      (sub(p) ? '<p class="eyebrow">' + esc(sub(p)).replace(/\n/g, '<br>') + '</p>' : '') +
       '<h3 id="dlg-t">' + esc(head(p)) + '</h3>' +
       (p.bio ? '<h4>About</h4><p class="dlg__about" style="margin:0 0 14px;line-height:1.5;white-space:pre-line">' + esc(String(p.bio).trim()) + '</p>' : '') +
       (opts.length ? '<h4>Options</h4><ul class="dlg__opts">' + opts.join('') + '</ul>' : '') +
