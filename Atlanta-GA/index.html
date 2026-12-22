@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=1">
-<link rel="stylesheet" href="/assets/city.css?v=21">
+<link rel="stylesheet" href="/assets/city.css?v=24">
 <style>/* 11/23/2026: Book and Call stacked full width, so "Book class" never gets cut off in narrow panels */
 .actions{flex-direction:column;gap:8px}.actions .btn{flex:0 0 auto;width:100%}.actions .phone{text-align:center}</style>
 </head>
@@ -244,6 +244,8 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   // 12/14/2026: FSME online card says it's the same official ServSafe exam, and how much cheaper than ServSafe direct
   // 12/15/2026: ServSafe Instructor/Proctor logo thumbnail on FSME's own cards only (same file as the home page)
   const SS_LOGO = 'https://foodsafetymadeeasy.com/wp-content/uploads/2026/10/ServSafe-ProctInst_rgb.png';
+  // 12/22/2026: sample certificate at the top of every card
+  const certPic = () => '<div class="certpic"><img src="https://foodsafetymadeeasy.com/wp-content/uploads/2026/11/ServSafe_Cert_1-8625529-61de6928-372w.webp" alt="Sample ServSafe Manager certificate" loading="lazy"><span>What you earn when you pass</span></div>';
   const ssLogo = p => /food safety made easy/i.test(p.company || '') ? '<img class="sslogo" src="' + SS_LOGO + '" alt="Certified ServSafe Instructor and Proctor" height="32" loading="lazy">' : '';
   const fsmeSub = p => {
     const ss = PROVIDERS.find(x => x.id === 'servsafe-direct');
@@ -414,7 +416,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
           '</div>' + (f.p.outside ? '<p class="checked">Details last checked ' + fmt(parse(f.p.last_checked)) + '</p>' : '')]
     ];
     let h = '<thead><tr><th class="rowh"><div class="bestarrow" aria-hidden="true"><span>' + (list.length >= 5 ? 'Top 5 choices' : 'Your choices') + '</span><svg viewBox="0 0 120 40"><path d="M0 14h88V2l32 18-32 18V26H0z"/></svg></div></th>' + list.map((f, i) =>
-      '<th class="pc' + i + (i === 0 ? ' top' : '') + '"><div class="phd"><div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
+      '<th class="pc' + i + (i === 0 ? ' top' : '') + '"><div class="phd">' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div></div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</th>').join('') + '</tr></thead><tbody>';
     rows.forEach(([label, fn]) => {
@@ -425,7 +427,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     // Phones (11/21/2026): the same providers as stacked cards, one per row, instead of narrow columns
     $('#pcards').innerHTML = list.map((f, i) =>
       '<article class="pcard pc' + i + (i === 0 ? ' pcard--top' : '') + '">' +
-      '<div class="pcard__head"><div><div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
+      '<div class="pcard__head"><div>' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</div>' +
       '<div class="pcard__price">' + rows[2][1](f) + '</div></div>' +
