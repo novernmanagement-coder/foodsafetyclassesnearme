@@ -28,14 +28,23 @@
 <link rel="stylesheet" href="/assets/site.css?v=1">
 <link rel="stylesheet" href="/assets/city.css?v=24">
 <style>/* 12/23/2026: sort buttons above the results */
-.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 18px}
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}
 .sortbar span{font-weight:600;color:#5B6770;margin-right:4px}
 .sortbar button{font:inherit;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;border:1.5px solid #1F7A4D;background:#fff;color:#1F7A4D;cursor:pointer}
 .sortbar button:hover{background:#EAF5EF}
 .sortbar button[aria-pressed="true"]{background:#1F7A4D;color:#fff}
 .sortbar button:focus-visible{outline:3px solid #1D6FD8;outline-offset:2px}
 .sortbar button[hidden]{display:none}
-@media (max-width:700px){.sortbar{gap:6px;margin-bottom:8px}.sortbar span{flex-basis:100%}.sortbar button{padding:10px;font-size:13px}}
+.wherebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px}
+.wherebar[hidden]{display:none}
+.wherebar span{font-weight:600;color:#5B6770}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:#E6EBEE}
+.seg button{font:inherit;font-weight:600;font-size:15px;padding:8px 18px;border:0;border-radius:999px;background:transparent;color:#3D4A52;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#1D6FD8;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.seg button:focus-visible{outline:3px solid #1C2226;outline-offset:2px}
+.sortnote{margin:0;font-size:14px;color:#5B6770}
+.loc{font-size:14px;line-height:1.4}
+@media (max-width:700px){.sortbar{gap:6px;margin-bottom:12px}.sortbar span,.wherebar span,.sortnote{flex-basis:100%}.sortbar button{padding:10px;font-size:13px}.wherebar{margin-bottom:8px}.seg{width:100%}.seg button{flex:1;padding:10px 8px;font-size:14px}.loc{font-size:15px}}
 </style>
 <style>/* 11/23/2026: Book and Call stacked full width, so "Book class" never gets cut off in narrow panels */
 .actions{flex-direction:column;gap:8px}.actions .btn{flex:0 0 auto;width:100%}.actions .phone{text-align:center}</style>
@@ -118,6 +127,14 @@
     <button type="button" data-sort="price">Price</button>
     <button type="button" data-sort="soonest">Soonest class</button>
     <button type="button" data-sort="extras">Extras included</button>
+  </div>
+  <div class="wherebar" id="wherebar" role="group" aria-label="Class location">
+    <span>Class location</span>
+    <div class="seg">
+      <button type="button" data-where="center">Training center</button>
+      <button type="button" data-where="instructor">Near you</button>
+    </div>
+    <p class="sortnote" id="sortnote" aria-live="polite" hidden></p>
   </div>
   <div class="cmp-scroll"><table class="cmp" id="cmp"></table></div>
   <div class="pcards" id="pcards"></div>
@@ -401,9 +418,11 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     soonest: f => f.dates.length ? (f.dates[0] - today) / DAY : f.appt !== null ? f.appt : Infinity,   // the "Next class" row
     extras: f => -extrasOf(f.p)
   };
+  // The Class location switch: that kind goes first, and the sort applies inside each group
+  const wrongPlace = f => A.mode === 'online' || A.pref === 'any' ? 0 : (A.pref === 'center' ? f.p.type === 'center' : f.p.comes_to_you) ? 0 : 1;
   function sortList(list, by) {
     const cmp = (x, y) => x === y ? 0 : x < y ? -1 : 1;
-    return list.slice().sort((a, b) => cmp(SORT[by](a), SORT[by](b)) || cmp(a.price, b.price));   // ties: lower price, then best match
+    return list.slice().sort((a, b) => cmp(wrongPlace(a), wrongPlace(b)) || cmp(SORT[by](a), SORT[by](b)) || cmp(a.price, b.price));   // ties: lower price, then best match
   }
   // Slide each provider from its old spot to its new one
   const spots = () => new Map($$('#results [data-col]').map(el => [el.dataset.col, el.getBoundingClientRect()]));
@@ -423,6 +442,15 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     slide(was);
     mp('Compare Sort', { sort: sortBy });
   }));
+  // Starts on their answer. Switching it changes that answer in place (summary line and lead form follow);
+  // tapping the lit side turns it off = no preference.
+  $$('#wherebar button').forEach(b => b.addEventListener('click', () => {
+    const was = spots();
+    A.pref = A.pref === b.dataset.where ? 'any' : b.dataset.where;
+    render();
+    slide(was);
+    mp('Compare Location', { location: A.pref });
+  }));
 
   /* ---------- table ---------- */
   function render() {
@@ -437,15 +465,20 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     if (fi >= 5) list = ranked.slice(0, 4).concat(ranked[fi]);   // never ranked off the page
     const why = reasons(list);
     // Each provider keeps its own color when the order changes
-    const tint = new Map(list.map((f, i) => [f, i]));
+    const home = f => { const n = PROVIDERS.findIndex(p => p.id === f.p.id); return n < 0 ? -1 : n; };
+    const tint = new Map(list.slice().sort((a, b) => home(a) - home(b)).map((f, i) => [f, i]));
     const by = sortBy && !(A.mode === 'online' && sortBy === 'soonest') ? sortBy : A.mode === 'online' ? 'price' : 'soonest';
     list = sortList(list, by);
     $$('#sortbar button').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.sort === by));
       b.hidden = A.mode === 'online' && b.dataset.sort === 'soonest';   // online: everyone can start any day
     });
+    $('#wherebar').hidden = A.mode === 'online';
+    $$('#wherebar button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.where === A.pref)));
+    $('#sortnote').hidden = A.pref === 'any';
+    $('#sortnote').textContent = A.pref === 'any' ? '' : (A.pref === 'center' ? 'Training centers' : 'Classes that come to you') + ' first, then by ' + { price: 'price', soonest: 'soonest class', extras: 'extras included' }[by] + '.';
     const col = (f, k) => ' data-col="' + k + ':' + esc(f.p.id) + '"';
-    $('#res-sub').textContent = 'You need it ' + WHEN_TXT[A.when] + ' and want ' + (A.mode === 'online' ? 'to study and test online, from anywhere' : PREF_TXT[A.pref]) + '.';
+    $('#res-sub').textContent = 'You need it ' + WHEN_TXT[A.when] + (A.mode === 'online' ? ' and want to study and test online, from anywhere' : A.pref === 'any' ? ' and have no preference on where' : ' and want ' + PREF_TXT[A.pref]) + '.';
     const yes = t => '<span class="yes">' + t + '</span>', no = t => '<span class="no">' + t + '</span>';
     const rows = [
       ['Class calendar', f => miniCal(f)],
@@ -463,6 +496,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
           ? f.p.includes_book.split(';').map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean) : []);
         return bits.length ? '<span class="incl">' + bits.map(esc).join(' + ') + '</span>' : no('Ask');
       }],
+      ['Location', f => f.p.location ? '<span class="loc">' + esc(f.p.location) + '</span>' : no('Ask')],
       ['', f => '<div class="actions">' +
           ((f.p.booking_url || !f.p.outside) ? '<a class="btn btn--green" href="' + esc(go(f.p)) + '" target="_blank" rel="noopener"' + trk(f.p, 'book') + '>' + bookTxt(f.p) + '</a>' : '') +
           (f.p.phone ? '<a class="btn btn--line" href="tel:' + esc(f.p.phone.replace(/\D/g, '')) + '"' + trk(f.p, 'call') + '>Call</a><span class="phone">' + esc(f.p.phone) + '</span>' : '') +
@@ -473,6 +507,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       esc(sub(f.p)) + '</div></div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</th>').join('') + '</tr></thead><tbody>';
     rows.forEach(([label, fn], ri) => {
+      if (label === 'Location' && A.mode === 'online') return;
       h += '<tr><th class="rowh" scope="row">' + label + '</th>' + list.map((f, i) => '<td' + col(f, 'r' + ri) + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '">' + fn(f) + '</td>').join('') + '</tr>';
     });
     h += '<tr class="detrow"><th class="rowh"></th>' + list.map((f, i) => '<td' + col(f, 'd') + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '"><button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></td>').join('') + '</tr>';
@@ -487,7 +522,8 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       '<div class="pcard__when"><span class="pcard__lbl">Next class</span> ' + rows[1][1](f) + '</div>' +
       rows[0][1](f) +
       '<div class="pcard__when"><span class="pcard__lbl">Included</span> ' + rows[3][1](f) + '</div>' +
-      '<div class="pcard__foot">' + rows[4][1](f) +
+      (A.mode === 'online' ? '' : '<div class="pcard__when"><span class="pcard__lbl">Location</span> ' + rows[4][1](f) + '</div>') +
+      '<div class="pcard__foot">' + rows[5][1](f) +
       '<button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></div>' +
       '</article>').join('');
     $$('[data-det]', $('#results')).forEach(b => b.addEventListener('click', () => details(list.find(f => f.p.id === b.dataset.det))));
