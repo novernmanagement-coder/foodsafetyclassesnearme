@@ -15,18 +15,28 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Compare ServSafe Classes in Indianapolis, Indiana | Dates, Prices &amp; Locations</title>
-<meta name="description" content="Compare ServSafe Food Manager classes in Indianapolis, Indiana side by side: next class date, price, distance and what&#x27;s included. Answer three questions and see your best matches.">
+<title>Compare ServSafe Classes in Indianapolis, Side by Side</title>
+<meta name="description" content="Compare up to 5 ServSafe classes in Indianapolis side by side. Sort by price, soonest class or extras included, then book directly. Online or in person.">
 <link rel="canonical" href="https://foodsafetyclassesnearme.com/Indianapolis-IN/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Compare ServSafe Classes in Indianapolis, Indiana | Dates, Prices &amp; Locations">
-<meta property="og:description" content="Compare ServSafe Food Manager classes in Indianapolis, Indiana side by side: next class date, price, distance and what&#x27;s included. Answer three questions and see your best matches.">
+<meta property="og:title" content="Compare ServSafe Classes in Indianapolis, Side by Side">
+<meta property="og:description" content="Compare up to 5 ServSafe classes in Indianapolis side by side. Sort by price, soonest class or extras included, then book directly. Online or in person.">
 <meta property="og:url" content="https://foodsafetyclassesnearme.com/Indianapolis-IN/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=1">
 <link rel="stylesheet" href="/assets/city.css?v=24">
+<style>/* 12/23/2026: sort buttons above the results */
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 18px}
+.sortbar span{font-weight:600;color:#5B6770;margin-right:4px}
+.sortbar button{font:inherit;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;border:1.5px solid #1F7A4D;background:#fff;color:#1F7A4D;cursor:pointer}
+.sortbar button:hover{background:#EAF5EF}
+.sortbar button[aria-pressed="true"]{background:#1F7A4D;color:#fff}
+.sortbar button:focus-visible{outline:3px solid #1D6FD8;outline-offset:2px}
+.sortbar button[hidden]{display:none}
+@media (max-width:700px){.sortbar{gap:6px;margin-bottom:8px}.sortbar span{flex-basis:100%}.sortbar button{padding:10px;font-size:13px}}
+</style>
 <style>/* 11/23/2026: Book and Call stacked full width, so "Book class" never gets cut off in narrow panels */
 .actions{flex-direction:column;gap:8px}.actions .btn{flex:0 0 auto;width:100%}.actions .phone{text-align:center}</style>
 </head>
@@ -102,6 +112,12 @@
       <p class="res-sub" id="res-sub"></p>
     </div>
     <button class="linkbtn" data-restart>Change my answers</button>
+  </div>
+  <div class="sortbar" id="sortbar" role="group" aria-label="Sort classes by">
+    <span>Sort by</span>
+    <button type="button" data-sort="price">Price</button>
+    <button type="button" data-sort="soonest">Soonest class</button>
+    <button type="button" data-sort="extras">Extras included</button>
   </div>
   <div class="cmp-scroll"><table class="cmp" id="cmp"></table></div>
   <div class="pcards" id="pcards"></div>
@@ -273,7 +289,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     if (back) back.addEventListener('click', () => show(ORDER[ORDER.indexOf(q.dataset.q) - 1]));
   });
   $$('[data-restart]').forEach(b => b.addEventListener('click', () => {
-    A.mode = A.when = A.pref = null; view('funnel'); show('mode');
+    A.mode = A.when = A.pref = sortBy = null; view('funnel'); show('mode');
   }));
   function view(id, quiet) {
     ['funnel', 'online', 'results'].forEach(s => $('#' + s).hidden = s !== id);
@@ -375,6 +391,39 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     options: ['Study online at your own pace'].concat(oxOf(p).map(k => OX[k].opt))
   });
 
+  /* ---------- sort buttons (12/23/2026): reorders the same matches by what's printed on the cards ---------- */
+  let sortBy = null;   // null = the page's own starting sort: soonest class in person, price online
+  // Extras = what comes with it besides the exam. "Optional" items cost more, so they don't count.
+  const extrasOf = p => /food safety made easy/i.test(p.company || '') ? 1
+    : typeof p.includes_book === 'string' ? p.includes_book.split(';').filter(x => x.trim() && !/optional/i.test(x)).length : 0;
+  const SORT = {
+    price: f => f.price,
+    soonest: f => f.dates.length ? (f.dates[0] - today) / DAY : f.appt !== null ? f.appt : Infinity,   // the "Next class" row
+    extras: f => -extrasOf(f.p)
+  };
+  function sortList(list, by) {
+    const cmp = (x, y) => x === y ? 0 : x < y ? -1 : 1;
+    return list.slice().sort((a, b) => cmp(SORT[by](a), SORT[by](b)) || cmp(a.price, b.price));   // ties: lower price, then best match
+  }
+  // Slide each provider from its old spot to its new one
+  const spots = () => new Map($$('#results [data-col]').map(el => [el.dataset.col, el.getBoundingClientRect()]));
+  function slide(was) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    $$('#results [data-col]').forEach(el => {
+      const o = was.get(el.dataset.col), n = el.getBoundingClientRect();
+      if (!o || !n.width) return;
+      const dx = o.left - n.left, dy = el.matches('.pcard') ? o.top - n.top : 0;
+      if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-in-out' });
+    });
+  }
+  $$('#sortbar button').forEach(b => b.addEventListener('click', () => {
+    const was = spots();
+    sortBy = b.dataset.sort;
+    render();
+    slide(was);
+    mp('Compare Sort', { sort: sortBy });
+  }));
+
   /* ---------- table ---------- */
   function render() {
     // 11/26/2026: Online always includes the FSME city page card (replaces any FSME provider's own online version, so no duplicate)
@@ -387,6 +436,15 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     const fi = ranked.findIndex(f => f.p._fsme);
     if (fi >= 5) list = ranked.slice(0, 4).concat(ranked[fi]);   // never ranked off the page
     const why = reasons(list);
+    // Each provider keeps its own color when the order changes
+    const tint = new Map(list.map((f, i) => [f, i]));
+    const by = sortBy && !(A.mode === 'online' && sortBy === 'soonest') ? sortBy : A.mode === 'online' ? 'price' : 'soonest';
+    list = sortList(list, by);
+    $$('#sortbar button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.sort === by));
+      b.hidden = A.mode === 'online' && b.dataset.sort === 'soonest';   // online: everyone can start any day
+    });
+    const col = (f, k) => ' data-col="' + k + ':' + esc(f.p.id) + '"';
     $('#res-sub').textContent = 'You need it ' + WHEN_TXT[A.when] + ' and want ' + (A.mode === 'online' ? 'to study and test online, from anywhere' : PREF_TXT[A.pref]) + '.';
     const yes = t => '<span class="yes">' + t + '</span>', no = t => '<span class="no">' + t + '</span>';
     const rows = [
@@ -411,17 +469,17 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
           '</div>' + (f.p.outside ? '<p class="checked">Details last checked ' + fmt(parse(f.p.last_checked)) + '</p>' : '')]
     ];
     let h = '<thead><tr><th class="rowh"><div class="bestarrow" aria-hidden="true"><span>' + (list.length >= 5 ? 'Top 5 choices' : 'Your choices') + '</span><svg viewBox="0 0 120 40"><path d="M0 14h88V2l32 18-32 18V26H0z"/></svg></div></th>' + list.map((f, i) =>
-      '<th class="pc' + i + (i === 0 ? ' top' : '') + '"><div class="phd">' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
+      '<th' + col(f, 'h') + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '"><div class="phd">' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div></div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</th>').join('') + '</tr></thead><tbody>';
-    rows.forEach(([label, fn]) => {
-      h += '<tr><th class="rowh" scope="row">' + label + '</th>' + list.map((f, i) => '<td class="pc' + i + (i === 0 ? ' top' : '') + '">' + fn(f) + '</td>').join('') + '</tr>';
+    rows.forEach(([label, fn], ri) => {
+      h += '<tr><th class="rowh" scope="row">' + label + '</th>' + list.map((f, i) => '<td' + col(f, 'r' + ri) + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '">' + fn(f) + '</td>').join('') + '</tr>';
     });
-    h += '<tr class="detrow"><th class="rowh"></th>' + list.map((f, i) => '<td class="pc' + i + (i === 0 ? ' top' : '') + '"><button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></td>').join('') + '</tr>';
+    h += '<tr class="detrow"><th class="rowh"></th>' + list.map((f, i) => '<td' + col(f, 'd') + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '"><button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></td>').join('') + '</tr>';
     $('#cmp').innerHTML = h + '</tbody>';
     // Phones (11/21/2026): the same providers as stacked cards, one per row, instead of narrow columns
     $('#pcards').innerHTML = list.map((f, i) =>
-      '<article class="pcard pc' + i + (i === 0 ? ' pcard--top' : '') + '">' +
+      '<article' + col(f, 'c') + ' class="pcard pc' + tint.get(f) + (i === 0 ? ' pcard--top' : '') + '">' +
       '<div class="pcard__head"><div>' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</div>' +
