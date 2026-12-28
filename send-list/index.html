@@ -42,7 +42,7 @@ input{font:400 16px Inter,sans-serif;color:#1C2226;padding:12px;border:1.5px sol
   <p class="fine">You'll get the website, contact person, phone and email we have for each one. We may email you once to see if you got booked.</p>
 </form>
 <div id="ok" hidden><p id="okt"></p></div>
-<p><a class="back" id="back" href="/Indianapolis-IN/rows/">&larr; Back to the list</a></p>
+<p><a class="back" id="back" href="/Indianapolis-IN/">&larr; Back to the list</a></p>
 </section></main>
 </div>
 <script>
@@ -50,7 +50,7 @@ input{font:400 16px Inter,sans-serif;color:#1C2226;padding:12px;border:1.5px sol
   const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), zip = /^\d{5}$/.test(q.get('zip') || '') ? q.get('zip') : '', ids = (q.get('ids') || '').split(',').filter(x => /^[\w-]{2,40}$/.test(x)).slice(0, 5);
   let s = {}; try { s = JSON.parse(localStorage.getItem('fscnm_list') || '{}'); } catch (e) {}
   if (s.zip !== zip) s = {};
-  const back = /^\/[A-Za-z-]+\/(rows\/)?$/.test(s.back || '') ? s.back : '/Indianapolis-IN/rows/';
+  const back = /^\/[A-Za-z-]+\/(rows\/)?$/.test(s.back || '') ? s.back : '/Indianapolis-IN/';
   $('#back').href = back + (zip ? '?zip=' + zip : '');
   if (!zip || !ids.length) { $('#h').textContent = 'Pick your ZIP code first'; $('#f').hidden = true; return; }
   if (s.where) $('#h').textContent = 'Get your ' + (ids.length === 5 ? 'top 5' : 'list of') + ' ServSafe classes ' + s.where;
