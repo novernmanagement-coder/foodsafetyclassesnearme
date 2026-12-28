@@ -260,9 +260,9 @@ const FSME_ONLINE = {"id": "fsme-online", "name": "Food Safety Made Easy", "comp
   "languages": ["English"], "years": "20", "last_checked": "2026-11-26", "verified": true};
 const FSME_PKGS = ['Basic $119: online exam with a remote proctor (ProctorU) + free SafePrep Refresher app',
   'Standard $129: SafePrep app + online exam', 'Premium $149: tutorial + SafePrep app + online exam'];
-// 12/28/2026: classes whose price does NOT include the ServSafe exam voucher, and about what it adds.
+// 12/28/2026: classes whose price does NOT include the ServSafe exam voucher, and what it adds.
 // Kept here so the live list can't put "Exam included" back. Everybody is ranked on the full cost to get certified.
-const VOUCHER = { 'FSME-IN-00000': 39 };
+const VOUCHER = { 'FSME-IN-00000': 40 };
 const voucherOf = p => p._online ? 0 : VOUCHER[p.id] || 0;
 const CITY_KEY = 'Indianapolis-IN';
 // 11/23/2026: live provider list from FSME (Fluent Form #5 approvals). The list above stays as the backup.
@@ -619,7 +619,7 @@ const NATIONALS = [
         if (f.dates.length) bits.push(fmt(f.dates[0]));
         return bits.join('<br>') || no('Ask');
       }],
-      ['Price', f => Number.isFinite(f.price) ? money(f.price) + (voucherOf(f.p) ? '<span style="display:block;font:500 13px/1.3 Inter,sans-serif;color:#5B6770">+ about $' + voucherOf(f.p) + ' exam voucher</span>' : '') : '<span class="no">Ask</span>'],
+      ['Price', f => Number.isFinite(f.price) ? money(f.price) + (voucherOf(f.p) ? '<span style="display:block;font:500 13px/1.3 Inter,sans-serif;color:#5B6770">+ $' + voucherOf(f.p) + ' exam voucher</span>' : '') : '<span class="no">Ask</span>'],
       // 12/15/2026: what the price buys (exam + study materials), the same for every column
       ['Included', f => {
         if (/food safety made easy/i.test(f.p.company || '')) return '<span class="incl">' + (voucherOf(f.p) ? 'Study app (iOS or Android). Exam voucher is extra' : f.price < 129 ? 'Exam + Refresher app' : 'Exam + Study app (iOS or Android)') + '</span>';   // 12/15/2026
@@ -779,7 +779,7 @@ const NATIONALS = [
     const facts = [
       p._online ? oxOf(p).map(k => OX[k].where).join('; or ') : p.comes_to_you && !p.location ? 'A location near you or your business' : p.location ? esc(p.location) : '',
       p.comes_to_you && !p._online ? 'Request a class date &amp; location' : '',
-      Number.isFinite(f.price) ? 'Price: ' + money(f.price) + (voucherOf(p) ? ' + exam voucher, about $' + voucherOf(p) : '') : '',
+      Number.isFinite(f.price) ? 'Price: ' + money(f.price) + (voucherOf(p) ? ' + exam voucher, $' + voucherOf(p) : '') : '',
       p.class_hours ? 'Class length: ' + esc(p.class_hours) + ' hours' : '',
       voucherOf(p) ? 'Exam voucher not included' : p.includes_exam ? 'Exam included' : '',
       /food safety made easy/i.test(p.company || '') ? 'Study options: Study app (iOS or Android)' :
