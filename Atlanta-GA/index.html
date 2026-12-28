@@ -60,6 +60,7 @@
 .zipbar button[disabled]{opacity:.6}
 .zipbar button:focus-visible,.zipbar input:focus-visible{outline:3px solid #1C2226;outline-offset:2px}
 .zipbar p{margin:0;flex-basis:100%;font-size:15px;line-height:1.45;color:#3D4A52}
+.zipcity{font-weight:600;font-size:18px;color:#1C2226}.zipcity:empty{display:none}
 .zipbar p:empty{display:none}
 .zipbar p.warn{color:#8A2A12;font-weight:600}
 .nat{border-top:1px solid #E3E7EA;padding-top:20px;margin-top:4px}
@@ -167,6 +168,7 @@
     <label for="zip">Classes near ZIP</label>
     <input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="30303" aria-describedby="zipnote">
     <button type="submit">Update</button>
+    <span class="zipcity" id="zipcity" aria-live="polite">Atlanta, GA</span>
     <p id="zipnote" aria-live="polite"></p>
   </form>
   <div class="sortbar" id="sortbar" role="group" aria-label="Sort classes by">
@@ -662,6 +664,16 @@ const NATIONALS = [
         '<div class="btn-row" style="margin-top:16px"><a class="btn btn--line btn--lg" href="' + fap(ZIP.zip) + '">' + (n && n.total ? 'See all ' + n.total + ' and contact them' : 'Search Find a Proctor') + '</a></div>';
     }
   }
+  // City name of the ZIP in the box, shown after Update. Same-site lists, one small file per first 3 digits.
+  const zipFiles = {};
+  async function nameZip() {
+    const el = $('#zipcity'), read = () => $('#zip').value.trim(), z = read();
+    if (!/^\d{5}$/.test(z)) { el.textContent = ''; return; }
+    const k = z.slice(0, 3); let t = '';
+    try { t = (await (zipFiles[k] = zipFiles[k] || fetch('/assets/zips/' + k + '.json').then(x => x.ok ? x.json() : {})))[z] || ''; } catch (e) { delete zipFiles[k]; }
+    if (read() === z) el.textContent = t;
+  }
+  $('#zip').addEventListener('input', nameZip);
   let turn = 0;
   // answers 'ok', 'bad' (not a real ZIP), 'down' (lookup failed) or '' (leaving, or a newer ZIP took over)
   async function setZip(zip, typed) {
@@ -679,7 +691,7 @@ const NATIONALS = [
     if (typed) mp('Compare ZIP', { zip, asked_on: typed === 'question' ? 'question 4' : 'ZIP box', result: r.show, place: r.place ? (r.place.city || 'none') + ', ' + r.place.state : r.label || HOME.city + ', ' + HOME.state, instructors: (r.pool || []).length });
     if (r.show === 'page') { note('Taking you to ' + r.label + '…'); setTimeout(() => goTo(r.url + (A.mode && A.when && A.pref ? (r.url.includes('?') ? '&' : '?') + 'answers=' + [A.mode, A.when, A.pref].join(',') : '')), 700); return ''; }   // keep their answers
     Object.assign(ZIP, { zip, place: r.show === 'redraw' ? r.place : null, rules: !!r.rules, pool: r.pool || [], near: r.near || {}, names: r.names || null });
-    $('#zip').value = zip;
+    $('#zip').value = zip; nameZip();
     merge(); relabel();
     if (typed) {
       const city = ZIP.place && ZIP.place.city;
