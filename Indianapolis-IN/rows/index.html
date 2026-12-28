@@ -45,6 +45,7 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
 .pic img{display:block;width:96px;max-height:130px;object-fit:contain;border-radius:12px}
 .row{grid-template-columns:1fr 200px}.row.haspic{grid-template-columns:96px 1fr 200px}.op{margin-top:8px;font-weight:700;font-size:17.5px;color:#1C2226}.s{margin-top:4px}.inc{font-weight:700}.fx{margin-top:10px;font-size:15px;color:#5B6770}
 .mb{background:none;border:0;padding:0;font:600 15px Inter,sans-serif;color:#1F7A4D;text-decoration:underline;cursor:pointer}
+#sw{display:block;margin-top:14px;font-size:16px}
 .how.ct{background:#F1ECFA;color:#5A3E8C}
 .pc{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin-top:14px}.pc h3{margin:0 0 4px;font:700 15px Inter,sans-serif;color:#1F7A4D}.pc .no h3{color:#8A4B12}
 .b .pc ul{display:block;margin:0;padding:0;list-style:none}.b .pc li{display:flex;gap:8px;align-items:flex-start;margin:4px 0 0;font-size:15.5px;line-height:1.4;color:#1C2226}.pc svg{flex:none;margin-top:3px}
@@ -64,7 +65,7 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
   <p class="note" id="note" aria-live="polite"></p>
 </div>
 <div class="rows" id="rows"></div>
-<section class="oth"><h3>Other options near Indianapolis</h3><ul id="oth"></ul><a id="all" href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=46204">See everyone near you &rarr;</a></section>
+<section class="oth"><h3 id="oh">Other options near Indianapolis</h3><ul id="oth"></ul><a id="all" href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=46204">See everyone near you &rarr;</a><button type="button" class="mb" id="sw"></button></section>
 <p class="fine">Preferred is a paid listing: those instructors are included ahead of free listings. This site is run by Food Safety Made Easy, which is one of the choices above. Prices and dates come from each provider; confirm before you book.</p>
 </section></main>
 </div>
@@ -139,7 +140,9 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
   const money = n => '$' + (n % 1 ? n.toFixed(2) : n), tick = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1F7A4D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>', dash = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#B4691F" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>';
   function draw() {
     const was = new Map([...document.querySelectorAll('.row')].map(r => [r.dataset.id, r.getBoundingClientRect().top]));
-    const all = order(POOL);
+    // Online only when they ask for it, or to fill empty seats when there aren't 5 local choices. Nobody shows twice.
+    const on = by === 'online'; let all = order(on ? ONLINE : LOCAL);
+    if (!on && all.length < 5) all = all.concat(ONLINE.filter(o => !all.some(p => p.person && p.person === o.person)).slice(0, 5 - all.length));
     // 5 seats. Preferred go in ahead of free listings (not on the Online sort); the sort still sets the order.
     const top = new Set((by === 'online' ? all : all.filter(p => p.preferred).concat(all.filter(p => !p.preferred))).slice(0, 5));
     const list = all.filter(p => top.has(p)), left = all.filter(p => !top.has(p));
@@ -153,6 +156,8 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
         '<div class="a">' + '<div class="pr">' + (p.fr ? '<small>From</small> ' : '') + (p.price != null ? '<b>' + money(p.price) + '</b>' : '<b class="sm">' + (p.kind === 'online' ? 'See price' : 'Call for price') + '</b>') + '</div><a class="btn btn--green" href="' + p.url + '" target="_blank" rel="noopener">' + p.btn + '</a>' + (p.phone ? '<a class="ph" href="tel:' + p.phone.replace(/\D/g, '') + '">Call ' + p.phone + '</a>' : '') + '</div></article>';
     }).join('');
     last = '';
+    $('#oh').hidden = $('#oth').hidden = !left.length; $('#all').hidden = on;
+    $('#sw').textContent = on ? 'Rather take a class in person?' : 'Rather do it all online?'; $('#sw').dataset.go = on ? 'closest' : 'online';
     $('#oth').innerHTML = left.concat(PEOPLE).map(p => { const o = pick(p, last); last = o[0]; return '<li><a href="' + (p.url || FAP + p.zip) + '"' + (p.url ? ' target="_blank" rel="noopener"' : '') + '>' + esc(p.name) + '</a><span><strong>' + esc(o[1]) + '</strong> ' + esc(p.short || p.rest) + (p.price != null ? ' ' + (p.fr ? 'From ' : '') + money(p.price) + '.' : '') + '</span></li>'; }).join('');
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === by));
     if (was.size && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.querySelectorAll('.row').forEach(r => {
@@ -179,6 +184,7 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
     $('#zc').textContent = n[z] || ''; $('#all').href = FAP + z; draw();
   }
   document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { by = b.dataset.s; note(''); draw(); }));
+  $('#sw').addEventListener('click', e => { by = e.target.dataset.go; note(''); draw(); $('.bar').scrollIntoView({ behavior: 'smooth' }); });
   $('#zf').addEventListener('submit', e => { e.preventDefault(); setZip($('#zip').value.trim(), true); });
   $('#rows').addEventListener('click', e => { if (!e.target.matches('.mb')) return; const m = e.target.previousElementSibling; m.hidden = !m.hidden; e.target.textContent = m.hidden ? 'Read more' : 'Show less'; });
   draw(); setZip('46204', false);
