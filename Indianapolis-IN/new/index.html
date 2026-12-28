@@ -60,6 +60,8 @@
 .zipbar p{margin:0;flex-basis:100%;font-size:15px;line-height:1.45;color:#3D4A52}
 .preftag{display:inline-block;margin:6px 0 2px;padding:3px 10px;border-radius:999px;border:1px solid #C9992B;background:#FFF6DC;color:#6B4A00;font:600 12px/1.4 Inter,sans-serif}
 .pcard .preftag{margin:4px 8px 4px 0}
+.cmp-scroll,.pcards{position:relative;overflow-anchor:none}.ghost{position:absolute;z-index:0;pointer-events:none}.ghost .cmp{width:100%;min-width:0;border-spacing:0}.ghost .pcard{margin:0}
+.certpic img{aspect-ratio:auto 1/1}
 .zipcity{font-weight:600;font-size:18px;color:#1C2226}.zipcity:empty{display:none}
 .zipbar p:empty{display:none}
 .zipbar p.warn{color:#8A2A12;font-weight:600}
@@ -346,7 +348,7 @@ const NATIONALS = [
   // 12/15/2026: ServSafe Instructor/Proctor logo thumbnail on FSME's own cards only (same file as the home page)
   const SS_LOGO = 'https://foodsafetymadeeasy.com/wp-content/uploads/2026/10/ServSafe-ProctInst_rgb.png';
   // 12/22/2026: sample certificate at the top of every card
-  const certPic = () => '<div class="certpic"><img src="https://foodsafetymadeeasy.com/wp-content/uploads/2026/11/ServSafe_Cert_1-8625529-61de6928-372w.webp" alt="Sample ServSafe Manager certificate" loading="lazy"><span>What you earn when you pass</span></div>';
+  const certPic = () => '<div class="certpic"><img src="https://foodsafetymadeeasy.com/wp-content/uploads/2026/11/ServSafe_Cert_1-8625529-61de6928-372w.webp" alt="Sample ServSafe Manager certificate"><span>What you earn when you pass</span></div>';
   const ssLogo = p => /food safety made easy/i.test(p.company || '') ? '<img class="sslogo" src="' + SS_LOGO + '" alt="Certified ServSafe Instructor and Proctor" height="32" loading="lazy">' : '';
   const fsmeSub = p => {
     const ss = PROVIDERS.find(x => x.id === 'servsafe-direct');
@@ -497,15 +499,49 @@ const NATIONALS = [
     const cmp = (x, y) => x === y ? 0 : x < y ? -1 : 1;
     return list.slice().sort((a, b) => cmp(wrongPlace(a), wrongPlace(b)) || cmp(SORT[by](a), SORT[by](b)) || cmp(SORT.closest(a), SORT.closest(b)) || cmp(a.price, b.price));   // ties: lower price, then best match
   }
-  // Slide each provider from its old spot to its new one
-  const spots = () => new Map($$('#results [data-col]').map(el => [el.dataset.col, el.getBoundingClientRect()]));
+  // Before a redraw: remember where every card is, and keep a copy of each in case it leaves.
+  const PARTS = () => $$('#results [data-col]');
+  function spots() {
+    $$('.ghost').forEach(g => g.remove());
+    const was = new Map(PARTS().map(el => [el.dataset.col, el.getBoundingClientRect()]));
+    was.copies = new Map(); was.at = { cmp: $('.cmp-scroll').getBoundingClientRect(), pcards: $('#pcards').getBoundingClientRect() };
+    PARTS().forEach(el => {
+      const r = was.get(el.dataset.col); if (!r.width) return;
+      const id = el.dataset.col.slice(el.dataset.col.indexOf(':') + 1), c = el.cloneNode(true); c.removeAttribute('data-col');
+      if (!was.copies.has(id)) was.copies.set(id, []);
+      was.copies.get(id).push([c, r, el.matches('.pcard')]);
+    });
+    return was;
+  }
+  // 12/28/2026: a card that drops out sinks and fades, the ones that stay slide over, then the new one drops in.
   function slide(was) {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    $$('#results [data-col]').forEach(el => {
-      const o = was.get(el.dataset.col), n = el.getBoundingClientRect();
-      if (!o || !n.width) return;
-      const dx = o.left - n.left, dy = el.matches('.pcard') ? o.top - n.top : 0;
-      if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-in-out' });
+    const idOf = k => k.slice(k.indexOf(':') + 1), now = new Set(PARTS().filter(el => el.getBoundingClientRect().width).map(el => idOf(el.dataset.col)));
+    const gone = [...was.copies.keys()].filter(id => !now.has(id)), came = [...now].some(id => !was.copies.has(id)) && was.copies.size > 0;
+    gone.forEach(id => {
+      const parts = was.copies.get(id), phone = parts[0][2], box = phone ? $('#pcards') : $('.cmp-scroll'), at = phone ? was.at.pcards : was.at.cmp, r = parts[0][1];
+      const g = document.createElement('div'); g.className = 'ghost'; g.inert = true; g.setAttribute('aria-hidden', 'true');
+      g.style.cssText = 'left:' + (r.left - at.left) + 'px;top:' + (r.top - at.top) + 'px;width:' + r.width + 'px';
+      if (phone) g.append(parts[0][0]);
+      else {
+        const t = document.createElement('table'), hd = t.createTHead(), bd = t.createTBody(); t.className = 'cmp';
+        parts.forEach(([c, cr]) => { const row = (c.tagName === 'TH' ? hd : bd).insertRow(); row.style.height = cr.height + 'px'; row.append(c); });
+        g.append(t);
+      }
+      box.append(g);
+      g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: phone ? 'translateX(-60px)' : 'translateY(70px)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }).onfinish = () => g.remove();
+    });
+    const wait = gone.length ? 260 : 0, at2 = { cmp: $('.cmp-scroll').getBoundingClientRect(), pcards: $('#pcards').getBoundingClientRect() };   // measured inside the box, so a page scroll can't throw it off
+    PARTS().forEach(el => {
+      const o = was.get(el.dataset.col), n = el.getBoundingClientRect(), phone = el.matches('.pcard');
+      if (!n.width) return;
+      if (!was.copies.has(idOf(el.dataset.col))) {
+        if (came) el.animate([{ opacity: 0, transform: phone ? 'translateX(20px)' : 'translateY(-46px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: wait + 330, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+        return;
+      }
+      if (!o) return;
+      const k = phone ? 'pcards' : 'cmp', dx = (o.left - was.at[k].left) - (n.left - at2[k].left), dy = phone ? (o.top - was.at[k].top) - (n.top - at2[k].top) : 0;
+      if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 450, delay: wait, easing: 'ease-in-out', fill: 'backwards' });
     });
   }
   $$('#sortbar button').forEach(b => b.addEventListener('click', () => {
@@ -708,7 +744,7 @@ const NATIONALS = [
       else if (r.show === 'redraw' && !r.close) note('No classes posted within 50 miles of ' + zip + ' yet. The closest are near ' + city + ', ' + r.miles + ' miles away.');
       else note('');
     }
-    if (!$('#results').hidden) { const was = spots(); render(); slide(was); }
+    if (!$('#results').hidden) { const was = typed && spots(); render(); if (typed) slide(was); }
     return 'ok';
   }
   const fetchPool = (url, zip) => window.__preview ? window.__preview(zip) : fetch(url).then(x => x.ok ? x.json() : null);
