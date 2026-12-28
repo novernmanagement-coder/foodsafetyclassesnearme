@@ -58,6 +58,8 @@
 .zipbar button[disabled]{opacity:.6}
 .zipbar button:focus-visible,.zipbar input:focus-visible{outline:3px solid #1C2226;outline-offset:2px}
 .zipbar p{margin:0;flex-basis:100%;font-size:15px;line-height:1.45;color:#3D4A52}
+.preftag{display:inline-block;margin:6px 0 2px;padding:3px 10px;border-radius:999px;border:1px solid #C9992B;background:#FFF6DC;color:#6B4A00;font:600 12px/1.4 Inter,sans-serif}
+.pcard .preftag{margin:4px 8px 4px 0}
 .zipcity{font-weight:600;font-size:18px;color:#1C2226}.zipcity:empty{display:none}
 .zipbar p:empty{display:none}
 .zipbar p.warn{color:#8A2A12;font-weight:600}
@@ -213,7 +215,7 @@
 <section class="card fine-card" id="fine" hidden>
   <div class="res-foot">
     <p><span id="distnote">Distances are from ZIP 46204.</span> Dates and prices come from each provider; confirm when you book.</p>
-    <p>Some providers may pay to be listed. Order and reasons are based on your answers.</p>
+    <p>Preferred is a paid listing: those instructors are included ahead of free listings. Other providers may also pay to be listed. Order and reasons are based on your answers.</p>
   </div>
   <p class="fineprint">All prices, dates and class details are provided by each provider or taken from their public website, and are subject to change without notice. Food Safety Classes Near Me is not responsible for errors or changes. Please confirm price, schedule and what's included directly with the provider before you book.</p>
 </section>
@@ -524,6 +526,7 @@ const NATIONALS = [
   }));
 
   /* ---------- table ---------- */
+  const prefTag = f => f.p.preferred && !f.p._online ? '<span class="preftag">Preferred</span>' : '';
   function render() {
     // 11/26/2026: Online always includes the FSME city page card (replaces any FSME provider's own online version, so no duplicate)
     const isFsme = p => /food safety made easy/i.test(p.company || '');
@@ -543,7 +546,9 @@ const NATIONALS = [
       // whichever instructors win on that sort. A provider with "pinned": true always keeps a seat (paid spot, for later).
       const all = src.map(facts), ins = sortList(all.filter(f => !f.p.outside), by), pin = ins.filter(f => f.p.pinned);
       const out = sortList(all.filter(f => f.p.outside), by).slice(0, Math.max(2, 5 - ins.length));   // centers also fill seats no instructor needs
-      list = pin.concat(ins.filter(f => !f.p.pinned)).slice(0, 5 - out.length).concat(out);
+      // 12/28/2026: open seats go to Preferred listings first, then free ones. This decides who gets in; the sort still decides the order.
+      const open = ins.filter(f => !f.p.pinned);
+      list = pin.concat(open.filter(f => f.p.preferred), open.filter(f => !f.p.preferred)).slice(0, 5 - out.length).concat(out);
       // Redrawn for another city: our online package is the online option; none or one instructor there = the nationals join the comparison
       if (ZIP.place) {
         if (!ZIP.rules) list = list.slice(0, 4).concat(facts(Object.assign(asOnline(FSME_ONLINE), { _fsme: true, options: FSME_PKGS, booking_url: FSME_CITY_URL })));
@@ -590,7 +595,7 @@ const NATIONALS = [
     ];
     let h = '<thead><tr><th class="rowh"><div class="bestarrow" aria-hidden="true"><span>' + (list.length >= 5 ? 'Top 5 choices' : 'Your choices') + '</span><svg viewBox="0 0 120 40"><path d="M0 14h88V2l32 18-32 18V26H0z"/></svg></div></th>' + list.map((f, i) =>
       '<th' + col(f, 'h') + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '"><div class="phd">' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
-      esc(sub(f.p)) + '</div></div>' +
+      esc(sub(f.p)) + '</div>' + prefTag(f) + '</div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</th>').join('') + '</tr></thead><tbody>';
     rows.forEach(([label, fn], ri) => {
       if (label === 'Location' && A.mode === 'online') return;
@@ -602,7 +607,7 @@ const NATIONALS = [
     $('#pcards').innerHTML = list.map((f, i) =>
       '<article' + col(f, 'c') + ' class="pcard pc' + tint.get(f) + (i === 0 ? ' pcard--top' : '') + '">' +
       '<div class="pcard__head"><div>' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
-      esc(sub(f.p)) + '</div>' +
+      esc(sub(f.p)) + '</div>' + prefTag(f) +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</div>' +
       '<div class="pcard__price">' + rows[2][1](f) + '</div></div>' +
       '<div class="pcard__when"><span class="pcard__lbl">Next class</span> ' + rows[1][1](f) + '</div>' +
@@ -616,7 +621,7 @@ const NATIONALS = [
     $$('[data-det]', $('#results')).forEach(b => b.addEventListener('click', () => details(list.find(f => f.p.id === b.dataset.det))));
     list.forEach((f, i) => {
       const k = [A.mode, A.when, A.pref, f.p.id].join('|');
-      if (!shown.has(k)) { shown.add(k); mp('Compare Card Shown', { provider_id: f.p.id, rank: i + 1, online: !!f.p._online }); }
+      if (!shown.has(k)) { shown.add(k); mp('Compare Card Shown', { provider_id: f.p.id, rank: i + 1, online: !!f.p._online, preferred: !!f.p.preferred, zip: ZIP.zip }); }
     });
   }
 
@@ -640,12 +645,12 @@ const NATIONALS = [
     const pool = new Map((ZIP.pool || []).map(p => [p.id, p]));
     const base = BASE.filter(p => !ZIP.place || p.online_only || pool.has(p.id)).map(p => {
       const n = pool.get(p.id), away = centerZips(p).map(z => ZIP.near[z]).filter(m => m != null);
-      if (n) return Object.assign({}, p, { next_classes: n.next_classes, miles: n.miles, price: n.price != null ? n.price : p.price, location: n.flex ? 'A location near you or your business' : (n.city || p.location) });
+      if (n) return Object.assign({}, p, { preferred: !!n.preferred, next_classes: n.next_classes, miles: n.miles, price: n.price != null ? n.price : p.price, location: n.flex ? 'A location near you or your business' : (n.city || p.location) });
       return Object.assign({}, p, { miles: away.length ? Math.min(...away) : ZIP.pool ? null : p.miles });   // can't work it out for this ZIP: show no distance, never the old one
     }).filter(p => !ZIP.pool || p.outside || p.online_only || pool.has(p.id));   // no class near this ZIP = not in this comparison
     const known = new Set(base.map(p => p.id));
     PROVIDERS = base.concat([...pool.values()].filter(p => !known.has(p.id)).map(p => ({
-      id: p.id, name: p.company ? p.person + ' (' + p.company + ')' : p.person, person: p.person, company: p.company, type: 'instructor', outside: false, phone: p.phone, booking_url: p.id === 'FSME-IN-00000' ? 'https://foodsafetymadeeasy.com/indiana-booking_landing/' : p.booking_url,   // Gerry's own classes: straight to his booking page
+      id: p.id, preferred: !!p.preferred, name: p.company ? p.person + ' (' + p.company + ')' : p.person, person: p.person, company: p.company, type: 'instructor', outside: false, phone: p.phone, booking_url: p.id === 'FSME-IN-00000' ? 'https://foodsafetymadeeasy.com/indiana-booking_landing/' : p.booking_url,   // Gerry's own classes: straight to his booking page
       options: ['In-person classes'], location: p.flex ? 'A location near you or your business' : p.city, miles: p.miles, comes_to_you: p.flex, appointment_days: '', next_classes: p.next_classes, price: p.price,
       class_hours: '', includes_exam: p.exam, includes_book: null, results: '', languages: p.languages, years: '', bio: p.bio, verified: p.verified, source: 'directory' })));
   }
