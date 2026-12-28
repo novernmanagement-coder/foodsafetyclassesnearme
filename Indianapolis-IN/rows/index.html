@@ -42,11 +42,11 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
 .s strong{color:#1C2226;font-weight:700}.oth li strong{font-weight:600;color:#1C2226}
 .oth li{grid-template-columns:230px 1fr}.oth li em{display:none}
 .pref{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:#FFF6DC;color:#6B4A00;border:1px solid #C9992B}
-.pic{width:92px;height:92px;border-radius:50%;overflow:hidden;background:#EAF5EF;color:#1F7A4D;font:700 30px/92px "Space Grotesk",Inter,sans-serif;text-align:center}.pic img{width:100%;height:100%;object-fit:cover;display:block}
-.row{grid-template-columns:92px 1fr 200px}.op{margin-top:8px;font-weight:700;font-size:17.5px;color:#1C2226}.s{margin-top:4px}.inc{font-weight:700}.fx{margin-top:10px;font-size:15px;color:#5B6770}
+.pic img{display:block;width:96px;max-height:130px;object-fit:contain;border-radius:12px}
+.row{grid-template-columns:1fr 200px}.row.haspic{grid-template-columns:96px 1fr 200px}.op{margin-top:8px;font-weight:700;font-size:17.5px;color:#1C2226}.s{margin-top:4px}.inc{font-weight:700}.fx{margin-top:10px;font-size:15px;color:#5B6770}
 .mb{background:none;border:0;padding:0;font:600 15px Inter,sans-serif;color:#1F7A4D;text-decoration:underline;cursor:pointer}
 .how.ct{background:#F1ECFA;color:#5A3E8C}
-@media(max-width:700px){.row{grid-template-columns:1fr}.pic{width:76px;height:76px;line-height:76px;font-size:25px}.oth li{grid-template-columns:1fr}.oth li span{grid-column:1}}
+@media(max-width:700px){.row,.row.haspic{grid-template-columns:1fr}.oth li{grid-template-columns:1fr}.oth li span{grid-column:1}}
 </style>
 </head>
 <body>
@@ -116,7 +116,7 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
       const o = pick(p, last), c = coming(p), b = badge(p), checks = p.checks.slice(); last = o[0];
       
       const facts = [c.length && o[0] !== 'next' ? 'Next class ' + fmt(c[0]).replace(/^(\w{3})\w*/, '$1') : '', p.miles != null && o[0] !== 'miles' ? p.miles + ' mi from ' + zip : ''].filter(Boolean);
-      return '<article class="row" data-id="' + p.id + '"><div class="pic' + (p.pic ? '' : ' ini') + '">' + (p.pic ? '<img src="' + p.pic + '" alt="' + esc(p.person || p.name) + '">' : p.name.split(' ').filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join('')) + '</div><div class="b"><div class="t"><h2>' + esc(p.name) + '</h2><span class="how ' + (p.kind === 'person' ? 'ip' : p.kind === 'center' ? 'ct' : '') + '">' + { person: 'In person', center: 'Training center', online: 'Online' }[p.kind] + '</span>' + (p.preferred ? '<span class="pref">Preferred</span>' : '') + '</div>' +
+      return '<article class="row' + (p.pic && p.kind === 'person' ? ' haspic' : '') + '" data-id="' + p.id + '">' + (p.pic && p.kind === 'person' ? '<div class="pic"><img src="' + p.pic + '" alt="' + esc(p.person || p.name) + '"></div>' : '') + '<div class="b"><div class="t"><h2>' + esc(p.name) + '</h2><span class="how ' + (p.kind === 'person' ? 'ip' : p.kind === 'center' ? 'ct' : '') + '">' + { person: 'In person', center: 'Training center', online: 'Online' }[p.kind] + '</span>' + (p.preferred ? '<span class="pref">Preferred</span>' : '') + '</div>' +
         '<p class="op">' + esc(o[1]) + '</p><p class="s">' + esc(p.rest) + (p.more ? '<span class="mt" hidden> ' + esc(p.more) + '</span> <button type="button" class="mb">Read more</button>' : '') + '</p>' + (checks.length ? '<ul><li class="inc">Includes</li>' + checks.map(x => '<li>' + tick + '<span>' + esc(x) + '</span></li>').join('') + '</ul>' : '') + (facts.length ? '<p class="fx">' + facts.map(esc).join(' &middot; ') + '</p>' : '') + '</div>' +
         '<div class="a">' + (b ? '<span class="why">' + b + '</span>' : '') + '<div class="pr">' + (p.fr ? '<small>From</small> ' : '') + (p.price != null ? '<b>' + money(p.price) + '</b>' : '<b class="sm">' + (p.kind === 'online' ? 'See price' : 'Call for price') + '</b>') + '</div><a class="btn btn--green" href="' + p.url + '" target="_blank" rel="noopener">' + p.btn + '</a>' + (p.phone ? '<a class="ph" href="tel:' + p.phone.replace(/\D/g, '') + '">Call ' + p.phone + '</a>' : '') + '</div></article>';
     }).join('');
