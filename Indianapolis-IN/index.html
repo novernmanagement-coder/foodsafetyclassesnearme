@@ -148,7 +148,8 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
   const away = d => Math.round((day(d) - now) / 864e5), fmt = d => day(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
   const coming = p => (p.dates || []).filter(d => away(d) > 0).sort();
   const and = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  let cityKey = 'Indianapolis-IN', zip = '46204', by = 'cost';
+  const HOME = { key: 'Indianapolis-IN', zip: '46204', st: 'IN' };   // this page's city: the only line that differs in the script
+  let cityKey = HOME.key, zip = HOME.zip, by = 'cost';
 
   /* The opening line: the strongest TRUE thing about them, in this order. Two in a row never open the same way if there is another choice. */
   function openers(p) {
@@ -177,7 +178,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     return (p, used) => {
       const pro = [], con = [], mi = comes(p) ? null : p.miles, local = p.kind !== 'online', extra = p.checks.filter(x => x !== 'Exam');
       if (p.price != null && full(p) === lo && lo !== hi) pro.push((tie(P, lo) ? 'Tied for the lowest price' : 'Lowest price') + (p.voucher ? ', even with the voucher' : ''));
-      if (comes(p)) pro.push('Comes to you or a location near you');
+      if (comes(p)) pro.push(p.only ? 'Comes to you' : 'Comes to you or a location near you');
       if (mi != null && mi === nr && nr !== fr) pro.push(trav ? 'Shortest drive' : 'Closest to you');
       if (p.checks.length) pro.push('Includes ' + and(p.checks.map(low1)));
       if (local && p.url && !p.url.startsWith(FAP) && !/linkedin|facebook|instagram/i.test(p.url)) pro.push('Choose a class on website');   // website = bookable (Gerry 12/28/2026): a booking page or a way to get in touch
@@ -196,7 +197,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
       if (local && mi > 15 && mi !== fr) con.push(mi + ' miles from you');
       if (!local) con.push('No classroom');
       if (local && p.miles == null && !p.come) con.push('Location varies, ask before you book');
-      if (p.come && !con.length) con.push('No set classroom');
+      if (p.come && !p.room && !con.length) con.push('No set classroom');
       if (local && !con.length && !p.retake) con.push('No free retake listed');   // every card gets at least one
       if (!pro.length && mi != null && mi <= 15) pro.push('Only ' + p.miles + ' miles away');
       if (!pro.length && p.ver) pro.push('Certified ServSafe instructor');
@@ -270,7 +271,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     const name = d.company || d.person;
     return Object.assign({ id: d.id, kind: 'person', name, person: d.person, dates: d.dates, miles: d.miles, come: d.travels ? 1 : 0, preferred: d.preferred ? 1 : 0, price: d.price, pic: d.photo, phone: d.phone, ver: 1,
       voucher: d.voucher || 0, langs: d.languages, years: d.years, retake: d.retake === 'Free' ? 'Free retake if you don\'t pass' : '', checks: inc.length ? inc : d.exam ? ['Exam'] : [], rest, more,
-      url: d.url || FAP + d.zip }, x, x.rest ? { more: x.more || '' } : {},
+      url: d.url || FAP + d.zip }, x, x.rest ? { more: x.more || '' } : {}, d.price != null ? { price: d.price } : {},
       inc.length ? { checks: inc } : {}, d.years ? { years: d.years } : {}, d.retake ? { retake: d.retake === 'Free' ? (x.retake || 'Free retake if you don\'t pass') : '' } : {});
   }
   async function setZip(z, typed) {
@@ -280,7 +281,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     catch (e) { return typed && note('That didn\'t load. Please try again in a minute.'); }
     if (!r.ok) return typed && note('We don\'t recognize that ZIP code. Check it and try again.');
     if (!r.rows) return typed && note('Other ZIP codes are almost ready. Please check back soon.');   // the site is still on the older snippet
-    document.querySelectorAll('[data-in]').forEach(s => s.hidden = r.state !== 'IN');   // the local name list and city strip are Indiana's
+    document.querySelectorAll('[data-in]').forEach(s => s.hidden = r.state !== HOME.st);   // the local name list and city strip belong to this page's state
     zip = z; cityKey = r.city ? r.city.replace(/ /g, '-') + '-' + r.state : r.state; const here = r.city ? r.city + ', ' + r.state : r.state + ' ' + z;
     const near = CENTERS.map(p => { const a = spots(p).map(s => r.near[s]).filter(m => m != null); return Object.assign({}, p, { miles: a.length ? Math.min(...a) : null }); });
     LOCAL = r.people.map(person).concat(near.filter(p => p.st === r.state && (p.miles == null || p.miles <= 50)));
@@ -335,10 +336,10 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     try { localStorage.setItem('fscnm_list', JSON.stringify({ zip, where: $('h1').textContent.replace('The Top ServSafe Classes ', ''), back: location.pathname, names: rows.map(r => r.querySelector('h2').textContent) })); } catch (e) {}
     mp('Compare List Open', {});
   }));
-  const ask = (new URLSearchParams(location.search).get('zip') || '').trim(), start = /^\d{5}$/.test(ask) ? ask : '46204';
+  const ask = (new URLSearchParams(location.search).get('zip') || '').trim(), start = /^\d{5}$/.test(ask) ? ask : HOME.zip;
   fetch('/assets/compare.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
     CENTERS = d.centers; ONLINE = d.online; EXTRA = d.extra; LOCAL = d.local; $('#zip').value = start;
-    if (start === '46204') draw(); return setZip(start, start !== '46204');
+    if (start === '46204') draw(); return setZip(start, start !== HOME.zip);
   }).catch(() => note('The list didn\'t load. Please refresh the page.'));
 })();
 </script>

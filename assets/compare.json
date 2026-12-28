@@ -230,13 +230,36 @@
    "rest": "Take the next step in your foodservice career and become a ServSafe Food Protection Manager. Learn how to confidently lead your team in food safety and sanitation, proper food handling and storage, and preventing foodborne illness."
   },
   "FSME-TX-00621": {
-   "url": "https://www.readysafefood.com/booking"
+   "url": "https://www.readysafefood.com/booking",
+   "come": 1,
+   "only": 1,
+   "years": "13"
   },
   "FSME-TX-00449": {
-   "url": "https://www.deysfoodsafety.com/book-online"
+   "url": "https://www.deysfoodsafety.com/book-online",
+   "years": "20+"
   },
   "FSME-GA-00001": {
-   "url": "https://fawsit.training/courses-registrations/"
+   "url": "https://fawsit.training/courses-registrations/",
+   "years": "20+"
+  },
+  "FSME-FL-00019": {
+   "come": 1,
+   "only": 1,
+   "room": 1,
+   "price": 120,
+   "years": "4",
+   "checks": [
+    "Exam",
+    "Study app",
+    "Same-day results"
+   ],
+   "rest": "I've been training managers since 2022, with personal instruction and drilling of the important information. I teach individuals or groups at an 8-hour class in Sanford, or I can come to your venue.",
+   "more": "If an advertised class date doesn't work for you, contact me to arrange something that works for both of us."
+  },
+  "FSME-FL-00011": {
+   "come": 1,
+   "only": 1
   }
  },
  "local": [
