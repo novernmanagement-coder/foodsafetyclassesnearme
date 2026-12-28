@@ -124,7 +124,9 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
       if (local && !extra.length) con.push('No extras listed');
       if (local && mi > 15 && mi !== fr) con.push(mi + ' miles from you');
       if (!local) con.push('No classroom');
+      if (local && p.miles == null && !p.come) con.push('Location varies, ask before you book');
       if (p.come && !con.length) con.push('No set classroom');
+      if (local && !con.length && !p.retake) con.push('No free retake listed');   // every card gets at least one
       if (!pro.length && mi != null && mi <= 15) pro.push('Only ' + p.miles + ' miles away');
       if (!pro.length && p.ver) pro.push('Certified ServSafe instructor');
       return [pro.slice(0, 3), con.slice(0, 3)];
