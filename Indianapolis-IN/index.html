@@ -204,6 +204,10 @@ const FSME_ONLINE = {"id": "fsme-online", "name": "Food Safety Made Easy", "comp
   "languages": ["English"], "years": "20", "last_checked": "2026-11-26", "verified": true};
 const FSME_PKGS = ['Basic $119: online exam with a remote proctor (ProctorU) + free SafePrep Refresher app',
   'Standard $129: SafePrep app + online exam', 'Premium $149: tutorial + SafePrep app + online exam'];
+// 12/28/2026: classes whose price does NOT include the ServSafe exam voucher, and about what it adds.
+// Kept here so the live list can't put "Exam included" back. Everybody is ranked on the full cost to get certified.
+const VOUCHER = { 'FSME-IN-00000': 39 };
+const voucherOf = p => p._online ? 0 : VOUCHER[p.id] || 0;
 const CITY_KEY = 'Indianapolis-IN';
 // 11/23/2026: live provider list from FSME (Fluent Form #5 approvals). The list above stays as the backup.
 const FEED_URL = 'https://foodsafetymadeeasy.com/wp-admin/admin-ajax.php?action=fsme_top_providers&city=indianapolis-in';
@@ -326,7 +330,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     return {
       p, dates, inWin, appt, soonest,
       count: inWin.length + (appt !== null && appt <= win ? 99 : 0), // by appointment = always available
-      miles: p.miles == null || p.comes_to_you ? Infinity : Number(p.miles), price: p.price == null ? Infinity : Number(p.price), years: Number(p.years) || 0,
+      miles: p.miles == null || p.comes_to_you ? Infinity : Number(p.miles), price: p.price == null ? Infinity : Number(p.price), full: p.price == null ? Infinity : Number(p.price) + voucherOf(p), years: Number(p.years) || 0,
       sameDay: /same/i.test(p.results || '')
     };
   }
@@ -336,7 +340,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     soonest: { v: f => f.soonest, best: f => f.p._online ? 'Start today, online' : f.appt !== null && f.appt === f.soonest ? 'Near you or your business in ' + f.appt + ' day' + (f.appt === 1 ? '' : 's') : 'Soonest class: ' + fmt(f.dates[0]), tie: 'Tied for soonest class', rank: (f, r) => f.dates.length ? 'Next class ' + fmt(f.dates[0]) : null },
     count:   { v: f => -f.count, best: f => f.count >= 99 ? 'Schedules around you' : 'Most classes before your deadline', tie: 'Tied for most classes in your window', rank: () => null },
     miles:   { v: f => f.miles, best: () => 'Closest to downtown', tie: 'Tied for closest', rank: (f, r) => ordinal(r) + ' closest' },
-    price:   { v: f => f.price, best: () => 'Lowest price', tie: 'Tied for lowest price', rank: (f, r) => ordinal(r) + ' lowest price' },
+    price:   { v: f => f.full, best: () => 'Lowest price', tie: 'Tied for lowest price', rank: (f, r) => ordinal(r) + ' lowest price' },
     years:   { v: f => f.years ? -f.years : Infinity, best: f => 'Most experience: ' + f.years + ' years', tie: 'Tied for most experience', rank: (f, r) => f.years + ' years teaching' },
     sameDay: { v: f => f.sameDay ? 0 : 1, best: () => 'Same-day results', tie: 'Same-day results', rank: () => null },
     comes:   { v: f => f.p.comes_to_you ? 0 : 1, best: () => 'Location near you or your business', tie: 'Location near you or your business', rank: () => null },
@@ -414,7 +418,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   const extrasOf = p => /food safety made easy/i.test(p.company || '') ? 1
     : typeof p.includes_book === 'string' ? p.includes_book.split(';').filter(x => x.trim() && !/optional/i.test(x)).length : 0;
   const SORT = {
-    price: f => f.price,
+    price: f => f.full,
     soonest: f => f.dates.length ? (f.dates[0] - today) / DAY : f.appt !== null ? f.appt : Infinity,   // the "Next class" row
     extras: f => -extrasOf(f.p)
   };
@@ -422,7 +426,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   const wrongPlace = f => A.mode === 'online' || A.pref === 'any' ? 0 : (A.pref === 'center' ? f.p.type === 'center' : f.p.comes_to_you) ? 0 : 1;
   function sortList(list, by) {
     const cmp = (x, y) => x === y ? 0 : x < y ? -1 : 1;
-    return list.slice().sort((a, b) => cmp(wrongPlace(a), wrongPlace(b)) || cmp(SORT[by](a), SORT[by](b)) || cmp(a.price, b.price));   // ties: lower price, then best match
+    return list.slice().sort((a, b) => cmp(wrongPlace(a), wrongPlace(b)) || cmp(SORT[by](a), SORT[by](b)) || cmp(a.full, b.full));   // ties: lower price, then best match
   }
   // Slide each provider from its old spot to its new one
   const spots = () => new Map($$('#results [data-col]').map(el => [el.dataset.col, el.getBoundingClientRect()]));
@@ -488,10 +492,10 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
         if (f.dates.length) bits.push(fmt(f.dates[0]));
         return bits.join('<br>') || no('Ask');
       }],
-      ['Price', f => Number.isFinite(f.price) ? money(f.price) : '<span class="no">Ask</span>'],
+      ['Price', f => Number.isFinite(f.price) ? money(f.price) + (voucherOf(f.p) ? '<span style="display:block;font:500 13px/1.3 Inter,sans-serif;color:#5B6770">+ about $' + voucherOf(f.p) + ' exam voucher</span>' : '') : '<span class="no">Ask</span>'],
       // 12/15/2026: what the price buys (exam + study materials), the same for every column
       ['Included', f => {
-        if (/food safety made easy/i.test(f.p.company || '')) return '<span class="incl">Exam + Study app (iOS or Android)</span>';   // 12/15/2026
+        if (/food safety made easy/i.test(f.p.company || '')) return '<span class="incl">' + (voucherOf(f.p) ? 'Study app (iOS or Android). Exam voucher is extra' : f.price < 129 ? 'Exam + Refresher app' : 'Exam + Study app (iOS or Android)') + '</span>';   // 12/15/2026
         const bits = (f.p.includes_exam ? ['Exam'] : []).concat(typeof f.p.includes_book === 'string'
           ? f.p.includes_book.split(';').map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean) : []);
         return bits.length ? '<span class="incl">' + bits.map(esc).join(' + ') + '</span>' : no('Ask');
@@ -544,9 +548,9 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     const facts = [
       p._online ? oxOf(p).map(k => OX[k].where).join('; or ') : p.comes_to_you ? 'A location near you or your business' : p.location ? esc(p.location) : '',
       p.comes_to_you && !p._online ? 'Request a class date &amp; location' : '',
-      Number.isFinite(f.price) ? 'Price: ' + money(f.price) : '',
+      Number.isFinite(f.price) ? 'Price: ' + money(f.price) + (voucherOf(p) ? ' + exam voucher, about $' + voucherOf(p) : '') : '',
       p.class_hours ? 'Class length: ' + esc(p.class_hours) + ' hours' : '',
-      p.includes_exam ? 'Exam included' : '',
+      voucherOf(p) ? 'Exam voucher not included' : p.includes_exam ? 'Exam included' : '',
       /food safety made easy/i.test(p.company || '') ? 'Study options: Study app (iOS or Android)' :
       typeof p.includes_book === 'string' ? 'Study options: ' + p.includes_book.split(';').map(s => esc(s.trim())).join(', ') : '',
       p.results ? 'Results: ' + esc(p.results) : '',
