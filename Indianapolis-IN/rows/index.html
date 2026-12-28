@@ -136,7 +136,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
       if (comes(p)) pro.push('Comes to you or a location near you');
       if (mi != null && mi === nr && nr !== fr) pro.push(trav ? 'Shortest drive' : 'Closest to you');
       if (p.checks.length) pro.push('Includes ' + and(p.checks.map(low1)));
-      if (local && p.url && !p.url.startsWith(FAP) && !/linkedin|facebook|instagram/i.test(p.url)) pro.push('Set up your class on their website');   // website = bookable (Gerry 12/28/2026): a booking page or a way to get in touch
+      if (local && p.url && !p.url.startsWith(FAP) && !/linkedin|facebook|instagram/i.test(p.url)) pro.push('Choose a class on their website');   // website = bookable (Gerry 12/28/2026): a booking page or a way to get in touch
       if (p.retake) pro.push(p.retake);
       if (p.voucher) con.push('Exam voucher is extra, $' + p.voucher);
       if (!local) pro.push('Test from home');
