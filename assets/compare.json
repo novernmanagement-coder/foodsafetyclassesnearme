@@ -1,0 +1,371 @@
+{
+ "_note": "Rows comparison page + the emailed list. centers = training centers, online = national brands, extra = hand-polished wording for directory instructors, local = what shows if the directory cannot be reached. Edit here only.",
+ "centers": [
+  {
+   "id": "hospitality-indiana",
+   "setdates": 1,
+   "name": "Hospitality Indiana",
+   "kind": "center",
+   "zips": [
+    "46032",
+    "46208"
+   ],
+   "dates": [],
+   "miles": 3,
+   "price": 165,
+   "open": "One-day classroom course.",
+   "rest": "Held in Carmel or at Ivy Tech in Indianapolis, with the book and the exam in the price.",
+   "checks": [
+    "Exam",
+    "Book"
+   ],
+   "url": "https://www.hospitalityindiana.org/events/servsafe-classes",
+   "phone": "(317) 673-4211",
+   "st": "IN"
+  },
+  {
+   "id": "indy-food-safety",
+   "setdates": 1,
+   "name": "Indy Food Safety Consulting",
+   "kind": "center",
+   "zip": "46250",
+   "dates": [],
+   "miles": 10,
+   "price": 200,
+   "open": "3-hour class.",
+   "rest": "Held at their classroom on East 86th Street, with the exam included.",
+   "checks": [
+    "Exam"
+   ],
+   "url": "https://www.indyfoodsafety.com/book-your-class",
+   "phone": "(317) 455-6783",
+   "st": "IN"
+  },
+  {
+   "id": "hoosier-hospitality",
+   "name": "Hoosier Hospitality",
+   "kind": "center",
+   "dates": [],
+   "miles": null,
+   "price": 129,
+   "langs": [
+    "English",
+    "Spanish"
+   ],
+   "rest": "An 8-hour class held around Central Indiana and statewide, with results the same day.",
+   "checks": [
+    "Exam",
+    "Same-day results"
+   ],
+   "url": "https://www.hoosierhospitalityconsulting.com/category/servsafe-manager",
+   "phone": "(317) 447-4761",
+   "st": "IN"
+  },
+  {
+   "id": "pwc-training",
+   "st": "GA",
+   "setdates": 1,
+   "name": "PWC Training Center",
+   "kind": "center",
+   "zip": "30349",
+   "miles": null,
+   "price": 179,
+   "langs": [
+    "English",
+    "Spanish"
+   ],
+   "open": "8-hour class with same-day results.",
+   "rest": "Held at their training center in College Park, with a food safety guide and the exam included.",
+   "checks": [
+    "Exam",
+    "Food safety guide",
+    "Same-day results"
+   ],
+   "url": "https://www.pwctraining.org/product/servsafe-manager-class-and-servsafe-exam-english-atlanta-college-park/",
+   "phone": "(833) 227-2700"
+  },
+  {
+   "id": "hrbuniversal",
+   "st": "GA",
+   "setdates": 1,
+   "name": "HRBUniversal",
+   "kind": "center",
+   "zip": "30324",
+   "miles": null,
+   "price": null,
+   "open": "4-hour class.",
+   "rest": "Held at their training center in Atlanta, with the exam included.",
+   "checks": [
+    "Exam"
+   ],
+   "url": "https://hrbuni.com/search/courses-exams/locations/atlanta-ga-servsafe-certification/"
+  },
+  {
+   "id": "sms-orlando",
+   "st": "FL",
+   "setdates": 1,
+   "name": "Sustainability Management Services",
+   "kind": "center",
+   "zip": "32822",
+   "miles": null,
+   "price": 158,
+   "open": "4-hour class.",
+   "rest": "Held at a hotel near the Orlando airport, with online study materials, a practice exam and the exam included.",
+   "checks": [
+    "Exam",
+    "Online study materials",
+    "Practice exam"
+   ],
+   "url": "https://www.sustainabilitymanagementservices.com/pricing-packages/p/food-manager-public-instructor-lead-class-with-proctored-exam",
+   "phone": "(321) 300-3678"
+  },
+  {
+   "id": "fsa-training",
+   "st": "FL",
+   "setdates": 1,
+   "name": "FSA Training",
+   "kind": "center",
+   "zip": "32819",
+   "miles": null,
+   "price": 168,
+   "years": "19",
+   "open": "5-hour class.",
+   "rest": "Held at a hotel on International Drive in Orlando, with a study guide, a practice exam and the exam included.",
+   "checks": [
+    "Exam",
+    "Study guide",
+    "Practice exam"
+   ],
+   "url": "https://fsatraining.com/food-manager-certification-orlando-fl/",
+   "phone": "(888) 372-3232"
+  }
+ ],
+ "online": [
+  {
+   "id": "fsme-online",
+   "name": "Food Safety Made Easy Online",
+   "kind": "online",
+   "price": 119,
+   "fr": 1,
+   "open": "Start today and test from home.",
+   "person": "Gerry Miller",
+   "pic": "https://foodsafetymadeeasy.com/wp-content/uploads/2026/12/IMG_6692.jpeg",
+   "short": "Take the official ServSafe exam at home with an online proctor. With the SafePrep study app, $129.",
+   "rest": "I'm Gerry Miller. I've spent more than 45 years in food service, over 30 of them managing restaurants, and more than 20 teaching and proctoring ServSafe. Take the official ServSafe exam at home with an online proctor, any time you're ready. For $10 more you get SafePrep, the study app I created, so you only study what's on the test.",
+   "more": "Questions while you study? Call or text me. You'll get me, not a call center.",
+   "checks": [
+    "Exam",
+    "Online proctor",
+    "Refresher app"
+   ],
+   "url": "https://foodsafetymadeeasy.com/servsafe-classes-indianapolis/",
+   "phone": "(765) 273-3247"
+  },
+  {
+   "id": "servsafe-direct",
+   "name": "ServSafe",
+   "kind": "online",
+   "price": 179,
+   "open": "8-hour course straight from ServSafe.",
+   "rest": "Work through it online, then take the exam at home with an online proctor.",
+   "checks": [
+    "Exam",
+    "8-hour course",
+    "Online proctor"
+   ],
+   "url": "https://www.servsafe.com/access/SS/Catalog/ProductDetail/SSMCT7XONLPROC"
+  },
+  {
+   "id": "hrbuniversal",
+   "setdates": 1,
+   "name": "HRBUniversal",
+   "kind": "online",
+   "price": 189.46,
+   "open": "Live class over the internet.",
+   "rest": "A real instructor teaches it on set dates, so you can ask questions.",
+   "checks": [
+    "Exam",
+    "Live instructor"
+   ],
+   "url": "https://hrbuni.com/global-education/"
+  },
+  {
+   "id": "premier",
+   "name": "Premier Food Safety",
+   "kind": "online",
+   "price": null,
+   "open": "Pick the package that fits.",
+   "rest": "Online training and an online ServSafe exam, sold as packages.",
+   "checks": [
+    "Online training",
+    "Online proctor"
+   ],
+   "url": "https://premierfoodsafety.com/food-manager-certification/servsafe-online-packages"
+  }
+ ],
+ "extra": {
+  "FSME-FL-00223": {
+   "name": "Bryon Jones"
+  },
+  "FSME-IN-00000": {
+   "years": "20+",
+   "rest": "I've spent more than 45 years in food service, over 30 of them managing restaurants, and more than 20 teaching and proctoring ServSafe. I know what it's like to run a kitchen, so I teach what you'll actually use. My classes are relaxed and we have some fun.",
+   "more": "Every student gets the SafePrep app to study with before class. I haven't had a student fail the ServSafe exam in over 10 years. Questions? Call or text me. You'll get me, not a call center.",
+   "retake": "Don't pass? Your next proctored test is free",
+   "checks": [
+    "Exam",
+    "Study app",
+    "Practice tests",
+    "Same-day results"
+   ],
+   "url": "https://foodsafetymadeeasy.com/indiana-booking_landing/"
+  },
+  "FSME-IN-00206": {
+   "years": "10+",
+   "rest": "I'm Beatrice Saunders, a ServSafe Instructor and Proctor with over 10 years of experience training restaurant managers and foodservice professionals. My goal is to make food safety practical, easy to understand, and applicable to everyday operations.",
+   "more": "I offer engaging training and ServSafe Manager certification exams for individuals, restaurant teams, food truck operators, and hospitality businesses throughout Central Indiana. Learn with confidence. Serve with safety.",
+   "url": "https://crimside.com/"
+  },
+  "FSME-IN-00117": {
+   "rest": "Take the next step in your foodservice career and become a ServSafe Food Protection Manager. Learn how to confidently lead your team in food safety and sanitation, proper food handling and storage, and preventing foodborne illness."
+  },
+  "FSME-TX-00621": {
+   "url": "https://www.readysafefood.com/booking"
+  },
+  "FSME-TX-00449": {
+   "url": "https://www.deysfoodsafety.com/book-online"
+  },
+  "FSME-GA-00001": {
+   "url": "https://fawsit.training/courses-registrations/"
+  }
+ },
+ "local": [
+  {
+   "id": "FSME-IN-00000",
+   "name": "Food Safety Made Easy",
+   "kind": "person",
+   "dir": 1,
+   "dates": [
+    "2026-12-29",
+    "2027-01-06"
+   ],
+   "miles": 23,
+   "price": 159,
+   "years": "20+",
+   "come": 1,
+   "preferred": 1,
+   "pic": "https://foodsafetymadeeasy.com/wp-content/uploads/2026/12/IMG_6692.jpeg",
+   "person": "Gerry Miller",
+   "rest": "I've spent more than 45 years in food service, over 30 of them managing restaurants, and more than 20 teaching and proctoring ServSafe. I know what it's like to run a kitchen, so I teach what you'll actually use. My classes are relaxed and we have some fun.",
+   "more": "Every student gets the SafePrep app to study with before class. I haven't had a student fail the ServSafe exam in over 10 years. Questions? Call or text me. You'll get me, not a call center.",
+   "retake": "Don't pass? Your next proctored test is free",
+   "checks": [
+    "Exam",
+    "Study app",
+    "Practice tests",
+    "Same-day results"
+   ],
+   "url": "https://foodsafetymadeeasy.com/indiana-booking_landing/",
+   "phone": "(765) 273-3247"
+  },
+  {
+   "id": "hospitality-indiana",
+   "setdates": 1,
+   "name": "Hospitality Indiana",
+   "kind": "center",
+   "zips": [
+    "46032",
+    "46208"
+   ],
+   "dates": [],
+   "miles": 3,
+   "price": 165,
+   "open": "One-day classroom course.",
+   "rest": "Held in Carmel or at Ivy Tech in Indianapolis, with the book and the exam in the price.",
+   "checks": [
+    "Exam",
+    "Book"
+   ],
+   "url": "https://www.hospitalityindiana.org/events/servsafe-classes",
+   "phone": "(317) 673-4211",
+   "st": "IN"
+  },
+  {
+   "id": "indy-food-safety",
+   "setdates": 1,
+   "name": "Indy Food Safety Consulting",
+   "kind": "center",
+   "zip": "46250",
+   "dates": [],
+   "miles": 10,
+   "price": 200,
+   "open": "3-hour class.",
+   "rest": "Held at their classroom on East 86th Street, with the exam included.",
+   "checks": [
+    "Exam"
+   ],
+   "url": "https://www.indyfoodsafety.com/book-your-class",
+   "phone": "(317) 455-6783",
+   "st": "IN"
+  },
+  {
+   "id": "FSME-IN-00206",
+   "name": "Crimside LLC",
+   "kind": "person",
+   "dir": 1,
+   "dates": [
+    "2027-01-26",
+    "2027-02-02",
+    "2027-02-09"
+   ],
+   "miles": 44,
+   "price": null,
+   "years": "10+",
+   "langs": [
+    "English",
+    "Kiswahili"
+   ],
+   "preferred": 1,
+   "person": "Beatrice Saunders",
+   "rest": "I'm Beatrice Saunders, a ServSafe Instructor and Proctor with over 10 years of experience training restaurant managers and foodservice professionals. My goal is to make food safety practical, easy to understand, and applicable to everyday operations.",
+   "more": "I offer engaging training and ServSafe Manager certification exams for individuals, restaurant teams, food truck operators, and hospitality businesses throughout Central Indiana. Learn with confidence. Serve with safety.",
+   "checks": [],
+   "url": "https://crimside.com/",
+   "phone": "(317) 602-9450"
+  },
+  {
+   "id": "FSME-IN-00117",
+   "ver": 1,
+   "name": "Cory Bennett",
+   "kind": "person",
+   "zip": "46168",
+   "dates": [],
+   "miles": 14,
+   "price": null,
+   "pic": "https://foodsafetymadeeasy.com/wp-content/uploads/2026/12/IMG_1488.jpeg",
+   "rest": "Take the next step in your foodservice career and become a ServSafe Food Protection Manager. Learn how to confidently lead your team in food safety and sanitation, proper food handling and storage, and preventing foodborne illness.",
+   "checks": [],
+   "url": "https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=46168"
+  },
+  {
+   "id": "hoosier-hospitality",
+   "name": "Hoosier Hospitality",
+   "kind": "center",
+   "dates": [],
+   "miles": null,
+   "price": 129,
+   "langs": [
+    "English",
+    "Spanish"
+   ],
+   "rest": "An 8-hour class held around Central Indiana and statewide, with results the same day.",
+   "checks": [
+    "Exam",
+    "Same-day results"
+   ],
+   "url": "https://www.hoosierhospitalityconsulting.com/category/servsafe-manager",
+   "phone": "(317) 447-4761",
+   "st": "IN"
+  }
+ ]
+}

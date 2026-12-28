@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) 11/24/2026 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7LZJPMG119"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-7LZJPMG119');
+  gtag('config', 'AW-18468649525');   // Google Ads (12/5/2026): FSCNM lead conversions
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 12/28/2026: opened by "Send me the top 5 list" on the rows comparison page. Posts to WPCode "FSME Compare List", which builds and sends the email. -->
+<meta name="robots" content="noindex">
+<title>Send Me the List | Food Safety Classes Near Me</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=1"><link rel="stylesheet" href="/assets/city.css?v=1">
+<style>
+.card.l{padding:36px 40px;gap:18px;max-width:600px;margin:0 auto}h1{font-size:31px;line-height:1.2}
+.card.l p{margin:0;font-size:16.5px;line-height:1.55;color:#3A444B}#names{margin:0;padding:14px 18px 14px 40px;background:#EEF3FA;border-radius:14px;font-size:16px;line-height:1.75;color:#1C2226}
+form{display:flex;flex-direction:column;gap:14px}label{display:flex;flex-direction:column;gap:5px;font:600 15px Inter,sans-serif;color:#1C2226}label i{font-style:normal;font-weight:400;color:#5B6770}
+input{font:400 16px Inter,sans-serif;color:#1C2226;padding:12px;border:1.5px solid #8A97A1;border-radius:10px;background:#fff;width:100%;box-sizing:border-box}
+.btn{border:0;cursor:pointer;width:100%;font-family:inherit}.hp{position:absolute;left:-9999px;width:1px;height:1px}.card.l .er{color:#B3261E;font-weight:600}.er:empty,[hidden]{display:none!important}.card.l .fine{font-size:13.5px;color:#5B6770}
+.wrap a.back{color:#1F7A4D;font-weight:600}@media(max-width:700px){.card.l{padding:26px 18px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="page page--photo" style="background-image:linear-gradient(rgba(20,24,27,.35),rgba(20,24,27,.35)),url('https://foodsafetymadeeasy.com/wp-content/uploads/2026/11/pexels-nick-souza-225420956-12193823-2.jpg')">
+<header class="topbar"><a class="brand" href="/" target="_blank" rel="noopener"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F7A4D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><path d="M9 10l2 2 4-4"/></svg><span>Food Safety Classes Near Me</span></a></header>
+<main class="wrap"><section class="card l">
+<div id="ask"><h1 id="h">Get your list by email</h1></div>
+<ol id="names" hidden></ol>
+<form id="f" novalidate>
+  <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
+  <label>Your email<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+  <label><span>Phone <i>(optional)</i></span><input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+  <input class="hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="er" role="alert"></p><button class="btn btn--green" id="s">Email me the list</button>
+  <p class="fine">You'll get the website, contact person, phone and email we have for each one. We may email you once to see if you got booked.</p>
+</form>
+<div id="ok" hidden><p id="okt"></p></div>
+<p><a class="back" id="back" href="/Indianapolis-IN/rows/">&larr; Back to the list</a></p>
+</section></main>
+</div>
+<script>
+(function () {
+  const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), zip = /^\d{5}$/.test(q.get('zip') || '') ? q.get('zip') : '', ids = (q.get('ids') || '').split(',').filter(x => /^[\w-]{2,40}$/.test(x)).slice(0, 5);
+  let s = {}; try { s = JSON.parse(localStorage.getItem('fscnm_list') || '{}'); } catch (e) {}
+  if (s.zip !== zip) s = {};
+  const back = /^\/[A-Za-z-]+\/(rows\/)?$/.test(s.back || '') ? s.back : '/Indianapolis-IN/rows/';
+  $('#back').href = back + (zip ? '?zip=' + zip : '');
+  if (!zip || !ids.length) { $('#h').textContent = 'Pick your ZIP code first'; $('#f').hidden = true; return; }
+  if (s.where) $('#h').textContent = 'Get your ' + (ids.length === 5 ? 'top 5' : 'list of') + ' ServSafe classes ' + s.where;
+  if (s.names && s.names.length === ids.length) { s.names.forEach(n => { const li = document.createElement('li'); li.textContent = n; $('#names').append(li); }); $('#names').hidden = false; }
+  function mp(event) { try {
+    let v = ''; try { v = localStorage.getItem('fscnm_vid') || ''; } catch (e) {}
+    const body = 'data=' + encodeURIComponent(JSON.stringify([{ event, properties: { token: 'f0e26131548137dd7fb8522bd6b88536', distinct_id: v || 'fscnm-list', time: Date.now(), $insert_id: Math.random().toString(36).slice(2) + Date.now().toString(36), site: 'fscnm', layout: 'rows', zip } }]));
+    fetch('https://api-js.mixpanel.com/track/?ip=1', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+  } catch (e) {} }
+  $('#f').addEventListener('submit', async e => { e.preventDefault();
+    const f = e.target.elements, er = $('.er'), b = $('#s'), v = k => f[k].value.trim(), bad = (k, t) => { er.textContent = t; f[k].focus(); };
+    if (!v('name')) return bad('name', 'Please enter your name.');
+    if (!/^\S+@\S+\.\S+$/.test(v('email'))) return bad('email', 'Please check your email address.');
+    er.textContent = ''; b.disabled = true; b.textContent = 'Sending\u2026'; let r = null;
+    try { r = await fetch('https://foodsafetymadeeasy.com/wp-admin/admin-ajax.php', { method: 'POST', body: new URLSearchParams({ action: 'fsme_compare_list', zip, ids: ids.join(','), back, name: v('name'), email: v('email'), phone: v('phone'), company_url: v('company_url') }) }).then(x => x.json()); } catch (x) {}
+    b.disabled = false; b.textContent = 'Email me the list';
+    if (!r || !r.ok) { er.textContent = r && r.error ? r.error : 'That didn\'t go through. Please try again in a minute.'; return; }
+    $('#h').textContent = 'Your list is on its way'; $('#okt').textContent = 'We sent it to ' + v('email') + '. If you don\'t see it in a few minutes, check your spam folder.'; $('#f').hidden = true; $('#ok').hidden = false;
+    mp('Compare List Sent'); if (typeof gtag === 'function') gtag('event', 'conversion', { send_to: 'AW-18468649525/EAkOCO_djcYdELX0xOZE', transport_type: 'beacon' });
+  });
+})();
+</script>
+</body>
+</html>
