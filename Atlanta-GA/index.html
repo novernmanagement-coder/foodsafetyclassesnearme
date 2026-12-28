@@ -618,12 +618,12 @@ const NATIONALS = [
     const pool = new Map((ZIP.pool || []).map(p => [p.id, p]));
     const base = BASE.filter(p => !ZIP.place || p.online_only || pool.has(p.id)).map(p => {
       const n = pool.get(p.id), z = (String(p.location || '').match(/\b\d{5}\b/) || [])[0];
-      if (n) return Object.assign({}, p, { next_classes: n.next_classes, miles: n.miles, price: n.price != null ? n.price : p.price, location: n.flex ? '' : (n.city || p.location) });
+      if (n) return Object.assign({}, p, { next_classes: n.next_classes, miles: n.miles, price: n.price != null ? n.price : p.price, location: n.flex ? 'A location near you or your business' : (n.city || p.location) });
       return z && ZIP.near[z] != null ? Object.assign({}, p, { miles: ZIP.near[z] }) : p;
     }).filter(p => !ZIP.pool || p.outside || p.online_only || pool.has(p.id));   // no class near this ZIP = not in this comparison
     const known = new Set(base.map(p => p.id));
     PROVIDERS = base.concat([...pool.values()].filter(p => !known.has(p.id)).map(p => ({
-      id: p.id, name: p.company ? p.person + ' (' + p.company + ')' : p.person, person: p.person, company: p.company, type: 'instructor', outside: false, phone: p.phone, booking_url: p.booking_url,
+      id: p.id, name: p.company ? p.person + ' (' + p.company + ')' : p.person, person: p.person, company: p.company, type: 'instructor', outside: false, phone: p.phone, booking_url: p.id === 'FSME-IN-00000' ? 'https://foodsafetymadeeasy.com/indiana-booking_landing/' : p.booking_url,   // Gerry's own classes: straight to his booking page
       options: ['In-person classes'], location: p.flex ? 'A location near you or your business' : p.city, miles: p.miles, comes_to_you: p.flex, appointment_days: '', next_classes: p.next_classes, price: p.price,
       class_hours: '', includes_exam: p.exam, includes_book: null, results: '', languages: p.languages, years: '', bio: p.bio, verified: p.verified, source: 'directory' })));
   }
