@@ -90,7 +90,7 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
     if (span) out.push(['many', 'Has ' + span[0] + ' classes in the next ' + span[1] + '.']);
     else if (c.length) out.push(['next', 'Next class is ' + (away(c[0]) === 1 ? 'tomorrow' : fmt(c[0])) + '.']);
     if (p.years) out.push(['years', p.years + ' years teaching ServSafe.']);
-    if (p.come) out.push(['come', 'Will come to you or your business.']);
+    if (comes(p)) out.push(['come', 'Will come to you or your business.']);
     if (p.area) out.push(['area', p.area]);
     if (p.langs && p.langs.length > 1) out.push(['lang', (p.speak ? 'Speaks ' : 'Teaches in ') + and(p.langs) + '.']);
     if (p.miles != null) out.push(['miles', (p.miles < 1 ? 'Less than a mile' : p.miles === 1 ? '1 mile' : p.miles + ' miles') + ' from ' + zip + '.']);
@@ -103,36 +103,38 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
   /* Pros and cons: facts only, worked out from price, miles, dates and what's included. Same rules for every card, ours too. */
   function weigh(list) {
     const has = f => list.map(f).filter(v => v != null), top = (a, f) => a.length > 1 ? f(...a) : null;
-    const P = has(p => p.price), M = has(p => p.miles);
+    const P = has(p => p.price), M = has(p => comes(p) ? null : p.miles), trav = list.some(comes);
     const lo = top(P, Math.min), hi = top(P, Math.max), nr = top(M, Math.min), fr = top(M, Math.max);
     const tie = (a, v) => a.filter(x => x === v).length > 1;
     return (p, used) => {
-      const pro = [], con = [], local = p.kind !== 'online', extra = p.checks.filter(x => x !== 'Exam');
+      const pro = [], con = [], mi = comes(p) ? null : p.miles, local = p.kind !== 'online', extra = p.checks.filter(x => x !== 'Exam');
       if (p.price != null && p.price === lo && lo !== hi) pro.push(tie(P, lo) ? 'Tied for the lowest price' : 'Lowest price');
-      if (p.miles != null && p.miles === nr && nr !== fr) pro.push('Closest to you');
+      if (comes(p)) pro.push('Comes to you, no drive');
+      if (mi != null && mi === nr && nr !== fr) pro.push(trav ? 'Shortest drive' : 'Closest to you');
       if (p.checks.length) pro.push('Includes ' + and(p.checks.map(low1)));
       if (!local) pro.push('Test from home');
-      if (p.come && used !== 'come') pro.push('Will come to you or your business');
       if (p.years && used !== 'years') pro.push(p.years + ' years teaching ServSafe');
       if (p.langs && p.langs.length > 1 && used !== 'lang') pro.push('Teaches in ' + and(p.langs));
-      if (local && p.miles != null && p.miles !== nr && p.miles <= 15 && used !== 'miles') pro.push('Only ' + p.miles + ' miles away');
+      if (local && mi != null && mi !== nr && mi <= 15 && used !== 'miles') pro.push('Only ' + mi + ' miles away');
       if (p.price != null && p.price === hi && lo !== hi) con.push(tie(P, hi) ? 'Tied for the highest price' : 'Highest price');
-      if (p.miles != null && p.miles === fr && nr !== fr) con.push('Furthest from you');
+      if (mi != null && mi === fr && nr !== fr) con.push('Furthest from you');
       if (p.kind === 'center' && (p.zip || p.zips)) con.push('Fixed location, you go to them');
       if (p.price == null) con.push('No price posted');
       if (local && !extra.length) con.push('No extras listed');
-      if (local && p.miles > 15 && p.miles !== fr) con.push(p.miles + ' miles from you');
+      if (local && mi > 15 && mi !== fr) con.push(mi + ' miles from you');
       if (!local) con.push('No classroom');
       if (p.come && !con.length) con.push('No set classroom');
-      if (!pro.length && p.miles <= 15) pro.push('Only ' + p.miles + ' miles away');
+      if (!pro.length && mi != null && mi <= 15) pro.push('Only ' + p.miles + ' miles away');
       if (!pro.length && p.ver) pro.push('Certified ServSafe instructor');
       return [pro.slice(0, 3), con.slice(0, 3)];
     };
   }
+  /* Comes to you = no drive, so it beats any distance. Only if they cover this ZIP. */
+  const comes = p => !!p.come && p.miles != null, drive = p => comes(p) ? -1 : num(p.miles);
   const FIRST = { person: p => p.kind !== 'online', center: p => p.kind === 'center', online: p => p.kind === 'online' };
   function order(list) {
     return list.slice().sort((a, b) => (FIRST[by] ? cmp(!FIRST[by](a), !FIRST[by](b)) : 0) ||
-      (by === 'cost' || by === 'online' ? cmp(num(a.price), num(b.price)) : cmp(num(a.miles), num(b.miles))) || cmp(num(a.miles), num(b.miles)) || cmp(POOL.indexOf(a), POOL.indexOf(b)));
+      (by === 'cost' || by === 'online' ? cmp(num(a.price), num(b.price)) : cmp(drive(a), drive(b))) || cmp(drive(a), drive(b)) || cmp(num(a.miles), num(b.miles)) || cmp(POOL.indexOf(a), POOL.indexOf(b)));
   }
   const money = n => '$' + (n % 1 ? n.toFixed(2) : n), tick = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1F7A4D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>', dash = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#B4691F" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>';
   function draw() {
@@ -145,7 +147,7 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
     let last = '';
     $('#rows').innerHTML = list.map((p, i) => {
       const o = pick(p, last), w = judge(p, o[0]); last = o[0];
-      const facts = [p.miles != null && o[0] !== 'miles' ? p.miles + ' mi from ' + zip : ''].filter(Boolean);
+      const facts = [p.miles != null && o[0] !== 'miles' ? (comes(p) ? 'Comes to you, based ' : '') + p.miles + ' mi from ' + zip : ''].filter(Boolean);
       return '<article class="row' + (p.pic && p.kind === 'person' ? ' haspic' : '') + '" data-id="' + p.id + '">' + (p.pic && p.kind === 'person' ? '<div class="pic"><img src="' + p.pic + '" alt="' + esc(p.person || p.name) + '"></div>' : '') + '<div class="b"><div class="t"><h2>' + esc(p.name) + '</h2><span class="how ' + (p.kind === 'person' ? 'ip' : p.kind === 'center' ? 'ct' : '') + '">' + { person: 'In person', center: 'Training center', online: 'Online' }[p.kind] + '</span>' + (p.preferred ? '<span class="pref">Preferred</span>' : '') + '</div>' +
         '<p class="op">' + esc(o[1]) + '</p><p class="s">' + esc(p.rest) + (p.more ? '<span class="mt" hidden> ' + esc(p.more) + '</span> <button type="button" class="mb">Read more</button>' : '') + '</p>' + '<div class="pc">' + [['yes', 'Pros', tick, w[0]], ['no', 'Cons', dash, w[1]]].map(g => g[3].length ? '<div class="' + g[0] + '"><h3>' + g[1] + '</h3><ul>' + g[3].map(x => '<li>' + g[2] + '<span>' + esc(x) + '</span></li>').join('') + '</ul></div>' : '').join('') + '</div>' + (facts.length ? '<p class="fx">' + facts.map(esc).join(' &middot; ') + '</p>' : '') + '</div>' +
         '<div class="a">' + '<div class="pr">' + (p.fr ? '<small>From</small> ' : '') + (p.price != null ? '<b>' + money(p.price) + '</b>' : '<b class="sm">' + (p.kind === 'online' ? 'See price' : 'Call for price') + '</b>') + '</div><a class="btn btn--green" href="' + p.url + '" target="_blank" rel="noopener">' + p.btn + '</a>' + (p.phone ? '<a class="ph" href="tel:' + p.phone.replace(/\D/g, '') + '">Call ' + p.phone + '</a>' : '') + '</div></article>';
