@@ -69,6 +69,12 @@
 .nat span{font-size:14px;line-height:1.45;color:#3D4A52}
 .nat .btn{margin-top:auto}
 @media (max-width:700px){.nat ul{grid-template-columns:1fr}}
+.qzip{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.qzip input{width:170px;max-width:100%;padding:14px 16px;font:600 22px Inter,sans-serif;letter-spacing:.08em;border:1.5px solid #8A97A0;border-radius:12px;color:#1C2226;background:#fff}
+.qzip input:focus{outline:3px solid #BFE0CE;border-color:#1F7A4D}
+.qzip .btn{border:0;cursor:pointer}.qzip .btn:disabled{opacity:.6}
+.qzip p{flex-basis:100%;margin:0;font-size:15px;line-height:1.45;color:#3D4A52}.qzip p:empty{display:none}.qzip p.warn{color:#8A2A12;font-weight:600}
+.q .linkbtn{align-self:flex-start;text-align:left}
 </style>
 </head>
 <body>
@@ -83,7 +89,7 @@
 
 <main class="wrap">
 
-<!-- STEP 1-3: questions -->
+<!-- STEP 1-4: questions -->
 <section class="card funnel" id="funnel" aria-live="polite">
   <div class="head">
     <p class="eyebrow">ServSafe Food Manager &middot; Indianapolis, IN</p>
@@ -91,8 +97,8 @@
   </div>
   <p class="funnel__count"><strong><span class="js-count">65</span> options.</strong> We'll narrow it down to your best matches.</p>
   <p class="funnel__trust" style="font-style:italic;font-size:.85rem;color:#6b7280;margin:-1.1rem 0 .4rem">Every listing is a ServSafe instructor or training provider.</p>
-  <p class="funnel__lead">Answer three quick questions and we'll line up the local classes that fit you, side by side: next date, price, distance and what's included.</p>
-  <div class="progress" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+  <p class="funnel__lead">Answer four quick questions and we'll line up the local classes that fit you, side by side: next date, price, distance and what's included.</p>
+  <div class="progress" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
 
   <div class="q" data-q="mode">
     <p class="q__t">How do you want to take your class? <span class="start-here__t">Start here <span class="start-here" aria-hidden="true"><svg width="22" height="26" viewBox="0 0 34 40"><path d="M10 0h14v22h10L17 40 0 22h10z" fill="#D7261E"/></svg></span></span></p>
@@ -119,6 +125,17 @@
       <button class="opt" data-v="center"><strong>A training center classroom</strong><span>Scheduled classes at a set location.</span></button>
       <button class="opt" data-v="any"><strong>No preference</strong><span>Show me the best options.</span></button>
     </div>
+    <button class="back" data-back>Back</button>
+  </div>
+
+  <div class="q" data-q="zip" hidden>
+    <p class="q__t"><label for="qzip">What's your ZIP code?</label></p>
+    <form class="qzip" id="qzipform" novalidate>
+      <input id="qzip" inputmode="numeric" maxlength="5" autocomplete="postal-code" aria-describedby="qzipnote">
+      <button type="submit" class="btn btn--green btn--lg">Show my options</button>
+      <p id="qzipnote" aria-live="polite"></p>
+    </form>
+    <button class="linkbtn" type="button" id="qzipskip">Skip, just show Indianapolis</button>
     <button class="back" data-back>Back</button>
   </div>
 </section>
@@ -262,7 +279,7 @@ const NATIONALS = [
   // 12/28/2026: where the page is looking now. place = null on this page's own city.
   const ZIP = { zip: HOME.zip, place: null, rules: false, pool: null, near: {}, names: null };
   const BUILT_IN = PROVIDERS; let BASE = PROVIDERS;
-  const ORDER = ['mode', 'when', 'pref'];
+  const ORDER = ['mode', 'when', 'pref', 'zip'];   // 12/28/2026: ZIP is question 4
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
   const DAY = 86400000;
@@ -342,17 +359,18 @@ const NATIONALS = [
     $$('#funnel .q').forEach(q => q.hidden = q.dataset.q !== step);
     const i = ORDER.indexOf(step);
     $$('.progress span').forEach((s, k) => s.classList.toggle('on', k <= i));
+    if (step === 'zip') $('#qzip').focus({ preventScroll: true });
   }
   $$('#funnel .q').forEach(q => {
     $$('.opt', q).forEach(b => b.addEventListener('click', () => {
       A[q.dataset.q] = b.dataset.v;
       // 11/23/2026: Online goes through the comparison too (asks "when", skips "where")
-      if (A.mode === 'online' && q.dataset.q === 'when') { A.pref = 'any'; view('results'); return; }
+      if (A.mode === 'online' && q.dataset.q === 'when') { A.pref = 'any'; show('zip'); return; }
       const next = ORDER[ORDER.indexOf(q.dataset.q) + 1];
       next ? show(next) : view('results');
     }));
     const back = $('[data-back]', q);
-    if (back) back.addEventListener('click', () => show(ORDER[ORDER.indexOf(q.dataset.q) - 1]));
+    if (back) back.addEventListener('click', () => show(A.mode === 'online' && q.dataset.q === 'zip' ? 'when' : ORDER[ORDER.indexOf(q.dataset.q) - 1]));
   });
   $$('[data-restart]').forEach(b => b.addEventListener('click', () => {
     A.mode = A.when = A.pref = sortBy = null; view('funnel'); show('mode');
@@ -625,7 +643,7 @@ const NATIONALS = [
       options: ['In-person classes'], location: p.flex ? 'A location near you or your business' : p.city, miles: p.miles, comes_to_you: p.flex, appointment_days: '', next_classes: p.next_classes, price: p.price,
       class_hours: '', includes_exam: p.exam, includes_book: null, results: '', languages: p.languages, years: '', bio: p.bio, verified: p.verified, source: 'directory' })));
   }
-  const note = (t, warn) => { const n = $('#zipnote'); n.textContent = t; n.classList.toggle('warn', !!warn); };
+  const note = (t, warn) => ['#zipnote', '#qzipnote'].forEach(q => { const n = $(q); n.textContent = t; n.classList.toggle('warn', !!warn); });   // the ZIP box and question 4
   function relabel() {
     const pl = ZIP.place, city = pl ? pl.city : HOME.city, st = pl ? pl.state_name : HOME.state_name;
     const where = city ? 'in ' + city + (st ? ', ' + st : '') : 'near ' + ZIP.zip;
@@ -643,20 +661,21 @@ const NATIONALS = [
     }
   }
   let turn = 0;
+  // answers 'ok', 'bad' (not a real ZIP), 'down' (lookup failed) or '' (leaving, or a newer ZIP took over)
   async function setZip(zip, typed) {
-    if (!/^\d{5}$/.test(zip)) { note('Enter a 5-digit ZIP code.', true); return; }
+    if (!/^\d{5}$/.test(zip)) { note('Enter a 5-digit ZIP code.', true); return 'bad'; }
     const me = ++turn, btn = $('#zipbar button'), near = BASE.map(p => (p.outside && String(p.location || '').match(/\b\d{5}\b/) || [])[0]).filter(Boolean).join(',');
     btn.disabled = true; if (typed) note('Looking near ' + zip + '…');
     let r = null;
     try { r = await fetchPool(POOL_URL + '&city=' + CITY_KEY + '&zip=' + zip + '&near=' + near, zip); } catch (e) {}
-    if (me !== turn) return;
+    if (me !== turn) return '';
     btn.disabled = false;
     if (!r || !r.ok) {
       if (typed) note(r && r.error === 'zip' ? 'We don\'t recognize that ZIP code. Check it and try again.' : 'That didn\'t load. Please try again in a minute.', true);
-      return;
+      return r && r.error === 'zip' ? 'bad' : 'down';
     }
-    if (typed) mp('Compare ZIP', { zip, result: r.show, place: r.place ? (r.place.city || 'none') + ', ' + r.place.state : r.label || HOME.city + ', ' + HOME.state, instructors: (r.pool || []).length });
-    if (r.show === 'page') { note('Taking you to ' + r.label + '…'); setTimeout(() => goTo(r.url), 700); return; }
+    if (typed) mp('Compare ZIP', { zip, asked_on: typed === 'question' ? 'question 4' : 'ZIP box', result: r.show, place: r.place ? (r.place.city || 'none') + ', ' + r.place.state : r.label || HOME.city + ', ' + HOME.state, instructors: (r.pool || []).length });
+    if (r.show === 'page') { note('Taking you to ' + r.label + '…'); setTimeout(() => goTo(r.url + (A.mode && A.when && A.pref ? (r.url.includes('?') ? '&' : '?') + 'answers=' + [A.mode, A.when, A.pref].join(',') : '')), 700); return ''; }   // keep their answers
     Object.assign(ZIP, { zip, place: r.show === 'redraw' ? r.place : null, rules: !!r.rules, pool: r.pool || [], near: r.near || {}, names: r.names || null });
     $('#zip').value = zip;
     merge(); relabel();
@@ -669,10 +688,24 @@ const NATIONALS = [
       else note('');
     }
     if (!$('#results').hidden) { const was = spots(); render(); slide(was); }
+    return 'ok';
   }
   const fetchPool = (url, zip) => window.__preview ? window.__preview(zip) : fetch(url).then(x => x.ok ? x.json() : null);
   const goTo = url => { location.href = url; };
   $('#zipbar').addEventListener('submit', e => { e.preventDefault(); setZip($('#zip').value.trim(), true); });
+  // Question 4: the ZIP decides the city before they see any results. A failed lookup never blocks them.
+  $('#qzipform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = $('#qzipform button'); b.disabled = true;
+    const got = await setZip($('#qzip').value.trim(), 'question');
+    b.disabled = false;
+    if (got === 'ok' || got === 'down') view('results'); else if (got === 'bad') $('#qzip').focus();
+  });
+  $('#qzipskip').addEventListener('click', async () => {
+    note(''); $('#qzip').value = '';
+    if (ZIP.zip !== HOME.zip) await setZip(HOME.zip, false);
+    view('results');
+  });
 
   /* ---------- Class details popup ---------- */
   const dlg = $('#dlg');
@@ -749,7 +782,7 @@ const NATIONALS = [
   }
 
   // Start on this city's downtown ZIP, or on ?zip= when they were sent here from another city's page
-  { const z = new URLSearchParams(location.search).get('zip') || ''; setZip(/^\d{5}$/.test(z) ? z : HOME.zip, false); }
+  { const z = new URLSearchParams(location.search).get('zip') || ''; if (/^\d{5}$/.test(z)) $('#qzip').value = z; setZip(/^\d{5}$/.test(z) ? z : HOME.zip, false); }
 
   // shortcut link: ?answers=person,asap,any jumps straight to results
   const pre = (new URLSearchParams(location.search).get('answers') || '').split(',');
