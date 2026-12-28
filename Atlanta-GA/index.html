@@ -31,6 +31,47 @@
 <link rel="stylesheet" href="/assets/city.css?v=24">
 <style>/* 11/23/2026: Book and Call stacked full width, so "Book class" never gets cut off in narrow panels */
 .actions{flex-direction:column;gap:8px}.actions .btn{flex:0 0 auto;width:100%}.actions .phone{text-align:center}</style>
+<style>/* 12/23/2026: sort buttons above the results */
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}
+.sortbar span{font-weight:600;color:#5B6770;margin-right:4px}
+.sortbar button{font:inherit;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;border:1.5px solid #1F7A4D;background:#fff;color:#1F7A4D;cursor:pointer}
+.sortbar button:hover{background:#EAF5EF}
+.sortbar button[aria-pressed="true"]{background:#1F7A4D;color:#fff}
+.sortbar button:focus-visible{outline:3px solid #1D6FD8;outline-offset:2px}
+.sortbar button[hidden]{display:none}
+.wherebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px}
+.wherebar[hidden]{display:none}
+.wherebar span{font-weight:600;color:#5B6770}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:#E6EBEE}
+.seg button{font:inherit;font-weight:600;font-size:15px;padding:8px 18px;border:0;border-radius:999px;background:transparent;color:#3D4A52;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#1D6FD8;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.seg button:focus-visible{outline:3px solid #1C2226;outline-offset:2px}
+.sortnote{margin:0;font-size:14px;color:#5B6770}
+.loc{font-size:14px;line-height:1.4}
+@media (max-width:700px){.sortbar{gap:6px;margin-bottom:12px}.sortbar span,.wherebar span,.sortnote{flex-basis:100%}.sortbar button{padding:10px;font-size:13px}.wherebar{margin-bottom:8px}.seg{width:100%}.seg button{flex:1;padding:10px 8px;font-size:14px}.loc{font-size:15px}}
+</style>
+<style>/* 11/23/2026: Book and Call stacked full width, so "Book class" never gets cut off in narrow panels */
+.actions{flex-direction:column;gap:8px}.actions .btn{flex:0 0 auto;width:100%}.actions .phone{text-align:center}</style>
+<style>/* 12/28/2026: ZIP box, national options */
+.zipbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 14px;padding:14px 16px;border-radius:12px;background:#EEF3FA}
+.zipbar label{font-weight:700;color:#1C2226}
+.zipbar input{font:inherit;font-weight:700;font-size:18px;letter-spacing:.06em;width:104px;padding:8px 12px;border:1.5px solid #1D6FD8;border-radius:10px;background:#fff;color:#1C2226}
+.zipbar button{font:inherit;font-weight:700;font-size:15px;padding:10px 18px;border:0;border-radius:999px;background:#1D6FD8;color:#fff;cursor:pointer}
+.zipbar button[disabled]{opacity:.6}
+.zipbar button:focus-visible,.zipbar input:focus-visible{outline:3px solid #1C2226;outline-offset:2px}
+.zipbar p{margin:0;flex-basis:100%;font-size:15px;line-height:1.45;color:#3D4A52}
+.zipbar p:empty{display:none}
+.zipbar p.warn{color:#8A2A12;font-weight:600}
+.nat{border-top:1px solid #E3E7EA;padding-top:20px;margin-top:4px}
+.nat h3{margin:0 0 4px;font-size:20px}
+.nat>p{margin:0 0 14px;color:#5B6770;font-size:15px}
+.nat ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.nat li{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:14px;background:#F4F6F7}
+.nat strong{font-size:17px;color:#1C2226}.nat b{font-size:20px;color:#1C2226}
+.nat span{font-size:14px;line-height:1.45;color:#3D4A52}
+.nat .btn{margin-top:auto}
+@media (max-width:700px){.nat ul{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="page page--photo" style="background-image:linear-gradient(rgba(20,24,27,.35),rgba(20,24,27,.35)),url('https://foodsafetymadeeasy.com/wp-content/uploads/2026/11/pexels-nick-souza-225420956-12193823-2.jpg')">
@@ -48,7 +89,7 @@
 <section class="card funnel" id="funnel" aria-live="polite">
   <div class="head">
     <p class="eyebrow">ServSafe Food Manager &middot; Atlanta, GA</p>
-    <h1>Compare ServSafe classes in Atlanta, Georgia</h1>
+    <h1 id="h1">Compare ServSafe classes in Atlanta, Georgia</h1>
   </div>
   <p class="funnel__count"><strong><span class="js-count">205</span> options.</strong> We'll narrow it down to your best matches.</p>
   <p class="funnel__trust" style="font-style:italic;font-size:.85rem;color:#6b7280;margin:-1.1rem 0 .4rem">Every listing is a ServSafe instructor or training provider.</p>
@@ -99,14 +140,36 @@
 <section class="card" id="results" hidden>
   <div class="res-head">
     <div class="head">
-      <p class="eyebrow">Your matches in Atlanta</p>
+      <p class="eyebrow" id="res-eyebrow">Your matches in Atlanta</p>
       <h2 id="res-title">Your options, side by side</h2>
       <p class="res-sub" id="res-sub"></p>
     </div>
     <button class="linkbtn" data-restart>Change my answers</button>
   </div>
+  <form class="zipbar" id="zipbar" novalidate>
+    <label for="zip">Classes near ZIP</label>
+    <input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="30303" aria-describedby="zipnote">
+    <button type="submit">Update</button>
+    <p id="zipnote" aria-live="polite"></p>
+  </form>
+  <div class="sortbar" id="sortbar" role="group" aria-label="Sort classes by">
+    <span>Sort by</span>
+    <button type="button" data-sort="soonest">Soonest class</button>
+    <button type="button" data-sort="closest">Closest</button>
+    <button type="button" data-sort="price">Price</button>
+    <button type="button" data-sort="extras">Extras included</button>
+  </div>
+  <div class="wherebar" id="wherebar" role="group" aria-label="Class location">
+    <span>Class location</span>
+    <div class="seg">
+      <button type="button" data-where="center">Training center</button>
+      <button type="button" data-where="instructor">Near you</button>
+    </div>
+    <p class="sortnote" id="sortnote" aria-live="polite" hidden></p>
+  </div>
   <div class="cmp-scroll"><table class="cmp" id="cmp"></table></div>
   <div class="pcards" id="pcards"></div>
+  <div class="nat" id="nat" hidden></div>
   <div class="ptest">
     <div><strong>Booked a class? Get a head start.</strong><span>Free 20-question ServSafe practice test with answer key. See where you stand before class.</span></div>
     <a class="btn btn--green" href="https://foodsafetymadeeasy.com/wp-content/uploads/2026/11/Free-ServSafe-Practice-Test.pdf" target="_blank" rel="noopener">Free practice test</a>
@@ -115,6 +178,8 @@
 
 <!-- OTHER OPTIONS -->
 <section class="card other" id="other" hidden>
+  <div id="other-new" hidden></div>
+  <div id="other-home" style="display:contents">
   <div class="head">
     <p class="eyebrow">Other options</p>
     <h2>Don't see what you need?</h2>
@@ -124,13 +189,14 @@
   <h3 class="fap-h">ServSafe proctors and instructors elsewhere in Georgia</h3>
   <ul class="fap"><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30178"><strong>Ciera Manning</strong></a> <span class="ok">Verified</span></div><span>Taylorsville · Proctor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30567"><strong>Jimmy Sandifer</strong></a> <span class="ok">Verified</span></div><span>Pendergrass · Proctor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30720"><strong>Angela Pruett</strong></a> <span class="ok">Verified</span></div><span>Dalton · Proctor &amp; Instructor</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30720"><strong>Lloyd Wynn</strong></a> <span class="ok">Verified</span></div><span>Dalton · Proctor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=31201"><strong>Kevin Kurtz</strong></a> <span class="ok">Verified</span></div><span>Macon · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30538"><strong>Malachi Lashley</strong></a> <span class="ok">Verified</span></div><span>Stockbridge · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=31008"><strong>Bridjett Peavy</strong></a> <span class="ok">Verified</span></div><span>Byron · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=31057"><strong>Sally McIntosh</strong></a> <span class="ok">Verified</span></div><span>Marshallville · Proctor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30901"><strong>Kamela Givens</strong></a> <span class="ok">Verified</span></div><span>Augusta · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=31701"><strong>Christopher Haire</strong></a> <span class="ok">Verified</span></div><span>Albany · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30427"><strong>Candra Bennett</strong></a> <span class="ok">Verified</span></div><span>Glennville · Proctor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=31401"><strong>Anfernee Timmons</strong></a> <span class="ok">Verified</span></div><span>Savannah · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=31520"><strong>Chad Estep</strong></a> <span class="ok">Verified</span></div><span>Brunswick · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=32207"><strong>Mike Alderman</strong></a> <span class="ok">Verified</span></div><span>Jacksonville · Proctor &amp; Instructor · online exams</span></li><li><div><a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30501"><strong>Raul Mar</strong></a></div><span>Gainesville · Proctor &amp; Instructor · online exams · Spanish</span></li></ul>
   <div class="btn-row"><a class="btn btn--line btn--lg" href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=30303"><span>See all <span class="js-count">205</span> and contact them</span></a></div>
+  </div>
 </section>
 
 <!-- FINE PRINT -->
 <section class="card fine-card" id="fine" hidden>
   <div class="res-foot">
-    <p>Distances are from downtown Atlanta. Dates and prices come from each provider; confirm when you book.</p>
-    <p>Providers pay to be listed. Order and reasons are based on your answers.</p>
+    <p><span id="distnote">Distances are from ZIP 30303.</span> Dates and prices come from each provider; confirm when you book.</p>
+    <p>Some providers may pay to be listed. Order and reasons are based on your answers.</p>
   </div>
   <p class="fineprint">All prices, dates and class details are provided by each provider or taken from their public website, and are subject to change without notice. Food Safety Classes Near Me is not responsible for errors or changes. Please confirm price, schedule and what's included directly with the provider before you book.</p>
 </section>
@@ -141,7 +207,7 @@
   </div>
 </dialog>
 <!-- SEO: areas this page serves -->
-<section class="mq" aria-label="Areas served">
+<section class="mq" id="mq" aria-label="Areas served">
   <p class="mq__t">ServSafe classes serving Metro Atlanta and North Georgia</p>
   <div class="mq__wrap"><div class="mq__track"><div class="mq__seq"><span class="mq__i mq__i--city">Atlanta</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Alpharetta</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Marietta</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Suwanee</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Duluth</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Roswell</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Sandy Springs</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Decatur</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Lawrenceville</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Smyrna</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Kennesaw</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Johns Creek</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Norcross</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Mableton</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">College Park</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">East Point</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Forest Park</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Stone Mountain</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Cumming</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Peachtree City</span><span class="mq__d">&bull;</span><span class="mq__i">Fulton County</span><span class="mq__d">&bull;</span><span class="mq__i">DeKalb County</span><span class="mq__d">&bull;</span><span class="mq__i">Cobb County</span><span class="mq__d">&bull;</span><span class="mq__i">Gwinnett County</span><span class="mq__d">&bull;</span><span class="mq__i">Clayton County</span><span class="mq__d">&bull;</span><span class="mq__i">Cherokee County</span><span class="mq__d">&bull;</span><span class="mq__i">Forsyth County</span><span class="mq__d">&bull;</span><span class="mq__i">Douglas County</span><span class="mq__d">&bull;</span><span class="mq__i">Henry County</span><span class="mq__d">&bull;</span><span class="mq__i">Fayette County</span><span class="mq__d">&bull;</span></div><div class="mq__seq" aria-hidden="true"><span class="mq__i mq__i--city">Atlanta</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Alpharetta</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Marietta</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Suwanee</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Duluth</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Roswell</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Sandy Springs</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Decatur</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Lawrenceville</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Smyrna</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Kennesaw</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Johns Creek</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Norcross</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Mableton</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">College Park</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">East Point</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Forest Park</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Stone Mountain</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Cumming</span><span class="mq__d">&bull;</span><span class="mq__i mq__i--city">Peachtree City</span><span class="mq__d">&bull;</span><span class="mq__i">Fulton County</span><span class="mq__d">&bull;</span><span class="mq__i">DeKalb County</span><span class="mq__d">&bull;</span><span class="mq__i">Cobb County</span><span class="mq__d">&bull;</span><span class="mq__i">Gwinnett County</span><span class="mq__d">&bull;</span><span class="mq__i">Clayton County</span><span class="mq__d">&bull;</span><span class="mq__i">Cherokee County</span><span class="mq__d">&bull;</span><span class="mq__i">Forsyth County</span><span class="mq__d">&bull;</span><span class="mq__i">Douglas County</span><span class="mq__d">&bull;</span><span class="mq__i">Henry County</span><span class="mq__d">&bull;</span><span class="mq__i">Fayette County</span><span class="mq__d">&bull;</span></div></div></div>
 </section>
@@ -165,7 +231,7 @@ let PROVIDERS = [{"id": "FSME-TX-00621", "name": "June Oh (Ready Safe Food)", "o
 const ONLINE_URL = 'https://foodsafetymadeeasy.com/servsafe-at-home/';
 // 11/26/2026: our own FSME city page is ALWAYS one of the online options on every comparison page.
 // Set this to the city's FSME page; no FSME page for the city yet = leave it as ONLINE_URL (/servsafe-at-home/).
-const FSME_CITY_URL = 'https://foodsafetymadeeasy.com/servsafe-classes-atlanta/';
+let FSME_CITY_URL = 'https://foodsafetymadeeasy.com/servsafe-classes-atlanta/';
 const FSME_ONLINE = {"id": "fsme-online", "name": "Food Safety Made Easy", "company": "Food Safety Made Easy", "person": "", "type": "instructor", "outside": false,
   "online": true, "online_only": true, "online_price": 119, "online_url": FSME_CITY_URL, "online_exam": ["proctoru"],
   "phone": "(765) 273-3247", "booking_url": FSME_CITY_URL, "location": "", "miles": null, "comes_to_you": false, "appointment_days": "",
@@ -179,9 +245,25 @@ const FEED_URL = 'https://foodsafetymadeeasy.com/wp-admin/admin-ajax.php?action=
 // 11/23/2026: outside providers (training centers we list from their public info) go through a quick lead
 // form on FSME first (Fluent Form 6), then on to their site. The provider gets the lead by email.
 const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
+// 12/28/2026: the ZIP box. HOME = this page's own city.
+const HOME = { city: 'Atlanta', state: 'GA', state_name: 'Georgia', zip: '30303', url: FSME_CITY_URL };
+const POOL_URL = 'https://foodsafetymadeeasy.com/wp-admin/admin-ajax.php?action=fsme_compare_pool';
+// National brands that sell real ServSafe in every ZIP. Public info only; check prices when last_checked gets old.
+const NATIONALS = [
+  { id: 'servsafe-direct', blurb: '8-hour online course, then the exam at home with an online proctor.' },   // price and link come from its card in the list above
+  { id: 'hrbuniversal-remote', name: 'HRBUniversal', type: 'center', outside: true, online: true, online_only: true, online_price: 189.46, price: 189.46, online_url: 'https://hrbuni.com/global-education/', booking_url: 'https://hrbuni.com/global-education/', online_exam: ['live'], set_dates: true,
+    phone: '(855) 447-2864', location: '', miles: null, comes_to_you: false, appointment_days: '', next_classes: [], class_hours: '', includes_exam: true, includes_book: null, results: '', languages: ['English'], years: '', last_checked: '2026-12-28', source: 'manual',
+    options: ['Remote class with an instructor, exam included'], blurb: 'Live remote class with an instructor, exam included.' },
+  { id: 'premier-food-safety', name: 'Premier Food Safety', type: 'center', outside: true, online: true, online_only: true, online_price: null, price: null, online_url: 'https://premierfoodsafety.com/food-manager-certification/servsafe-online-packages', booking_url: 'https://premierfoodsafety.com/food-manager-certification/servsafe-online-packages', online_exam: ['proctoru'],
+    phone: '', location: '', miles: null, comes_to_you: false, appointment_days: '', next_classes: [], class_hours: '', includes_exam: true, includes_book: 'Online training', results: '', languages: ['English'], years: '', last_checked: '2026-12-28', source: 'manual', no_rules: true,
+    options: ['Online training and online exam packages'], blurb: 'Online training and exam from home. Classes in some cities.' }
+];
 /* Food Safety Classes Near Me — city page logic (inlined into each city page) */
 (function () {
   const A = { mode: null, when: null, pref: null };
+  // 12/28/2026: where the page is looking now. place = null on this page's own city.
+  const ZIP = { zip: HOME.zip, place: null, rules: false, pool: null, near: {}, names: null };
+  const BUILT_IN = PROVIDERS; let BASE = PROVIDERS;
   const ORDER = ['mode', 'when', 'pref'];
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
@@ -198,10 +280,10 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   // Where a provider's Book / See website button goes.
   // 11/23/2026: EVERY provider goes through the quick lead form first (was outside providers only), so we
   // capture the student and the provider gets a lead email. No booking link: the form brings them back here.
-  const go = p => LEAD_URL + '?provider=' + encodeURIComponent(p.outside ? p.name : (p.company || p.person || p.name)) +
+  const go = p => LEAD_URL + '?provider=' + encodeURIComponent(p.outside || !p.person ? p.name : p.name.includes(p.person) ? p.name : p.person)   /* full name, so the lead email can't go to someone else with the same business name */ +
     '&dest=' + encodeURIComponent(p.booking_url || (location.origin + location.pathname + '?sent=1')) +
     // the student's answers, so the provider's lead email says what they need (11/23/2026)
-    '&mode=' + encodeURIComponent(A.mode || '') + '&when=' + encodeURIComponent(A.when || '') + '&pref=' + encodeURIComponent(A.pref || '');
+    '&mode=' + encodeURIComponent(A.mode || '') + '&when=' + encodeURIComponent(A.when || '') + '&pref=' + encodeURIComponent(A.pref || '') + '&zip=' + encodeURIComponent(ZIP.zip) + '&pid=' + encodeURIComponent(p.id);
   const bookTxt = p => p._online ? 'Sign up' : p.booking_url ? 'Book class' : 'Request a class';
   // Button attributes for tracking (which provider, which button)
   const trk = (p, act) => ' data-pid="' + esc(p.id) + '" data-act="' + act + '"';
@@ -219,7 +301,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       const data = JSON.stringify([{ event, properties: Object.assign({
         token: MP_TOKEN, distinct_id: visitor, time: Date.now(),
         $insert_id: Math.random().toString(36).slice(2) + Date.now().toString(36),
-        site: 'fscnm', city: CITY_KEY, mode: A.mode, when: A.when, pref: A.pref
+        site: 'fscnm', city: CITY_KEY, zip: ZIP.zip, shown_for: ZIP.place ? (ZIP.place.city || 'ZIP ' + ZIP.zip) + ', ' + ZIP.place.state : CITY_KEY, mode: A.mode, when: A.when, pref: A.pref
       }, props) }]);
       const body = 'data=' + encodeURIComponent(data);
       const url = 'https://api-js.mixpanel.com/track/?ip=1';
@@ -275,7 +357,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     if (back) back.addEventListener('click', () => show(ORDER[ORDER.indexOf(q.dataset.q) - 1]));
   });
   $$('[data-restart]').forEach(b => b.addEventListener('click', () => {
-    A.mode = A.when = A.pref = null; view('funnel'); show('mode');
+    A.mode = A.when = A.pref = sortBy = null; view('funnel'); show('mode');
   }));
   function view(id, quiet) {
     ['funnel', 'online', 'results'].forEach(s => $('#' + s).hidden = s !== id);
@@ -304,12 +386,12 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   const ATTR = {
     soonest: { v: f => f.soonest, best: f => f.p._online ? 'Start today, online' : f.appt !== null && f.appt === f.soonest ? 'Near you or your business in ' + f.appt + ' day' + (f.appt === 1 ? '' : 's') : 'Soonest class: ' + fmt(f.dates[0]), tie: 'Tied for soonest class', rank: (f, r) => f.dates.length ? 'Next class ' + fmt(f.dates[0]) : null },
     count:   { v: f => -f.count, best: f => f.count >= 99 ? 'Schedules around you' : 'Most classes before your deadline', tie: 'Tied for most classes in your window', rank: () => null },
-    miles:   { v: f => f.miles, best: () => 'Closest to downtown', tie: 'Tied for closest', rank: (f, r) => ordinal(r) + ' closest' },
+    miles:   { v: f => f.miles, best: () => 'Closest to ' + ZIP.zip, tie: 'Tied for closest', rank: (f, r) => ordinal(r) + ' closest' },
     price:   { v: f => f.price, best: () => 'Lowest price', tie: 'Tied for lowest price', rank: (f, r) => ordinal(r) + ' lowest price' },
     years:   { v: f => f.years ? -f.years : Infinity, best: f => 'Most experience: ' + f.years + ' years', tie: 'Tied for most experience', rank: (f, r) => f.years + ' years teaching' },
     sameDay: { v: f => f.sameDay ? 0 : 1, best: () => 'Same-day results', tie: 'Same-day results', rank: () => null },
     comes:   { v: f => f.p.comes_to_you ? 0 : 1, best: () => 'Location near you or your business', tie: 'Location near you or your business', rank: () => null },
-    hours:   { v: f => Number(f.p.class_hours) || Infinity, best: f => 'Shortest class: ' + f.p.class_hours + ' hours', tie: 'Tied for shortest class', rank: () => null },
+    hours:   { v: f => f.p._online ? Infinity : Number(f.p.class_hours) || Infinity, best: f => 'Shortest class: ' + f.p.class_hours + ' hours', tie: 'Tied for shortest class', rank: () => null },
     room:    { v: f => f.p.type === 'center' ? 0 : 1, best: () => 'Scheduled classroom classes', tie: 'Scheduled classroom classes', rank: () => null }
   };
   const BOOL = new Set(['sameDay', 'comes', 'room']);
@@ -358,9 +440,6 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
         const label = ATTR[k].rank(f, stats[k].sorted.indexOf(v) + 1);
         if (label && !used.has(label)) { used.add(label); out.set(f, label); return; }
       }
-      // 12/12/2026 last resort: a provider with no dates or price still gets a plain fact, never a blank badge
-      const last = f.p.comes_to_you ? 'Comes to your location' : f.p.outside ? 'See their schedule online' : 'Call to schedule';
-      if (!used.has(last)) { used.add(last); out.set(f, last); }
     });
     return out;
   }
@@ -368,6 +447,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
   // How the online option's exam works (form #5 "online_exam"): proctoru / onsite / comes
   const OX = {
     proctoru: { cell: 'Start any day, online', where: 'Study and test online, from anywhere', opt: 'Online exam with a remote proctor (ProctorU)' },
+    live:     { cell: 'Live remote class', where: 'Live remote class, from anywhere', opt: 'Live remote class on set dates' },
     onsite:   { cell: 'Study online, exam on site', where: 'Study online, then take the exam at their location', opt: 'Exam at their location' },
     comes:    { cell: 'Study online, exam at your place', where: 'Study online, then they give the exam at your location', opt: 'They come to you for the exam' }
   };
@@ -377,8 +457,53 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     _online: true, price: p.online_price != null ? p.online_price : p.price,
     booking_url: p.online_url || p.booking_url, next_classes: [], comes_to_you: false, miles: null,
     class_hours: p.online_hours != null ? p.online_hours : (p.online_only ? p.class_hours : ''),
-    options: ['Study online at your own pace'].concat(oxOf(p).map(k => OX[k].opt))
+    options: (p.set_dates ? [] : ['Study online at your own pace']).concat(oxOf(p).map(k => OX[k].opt))
   });
+
+  /* ---------- sort buttons (12/23/2026): reorders the same matches by what's printed on the cards ---------- */
+  let sortBy = null;   // null = the page's own starting sort: soonest class in person, price online
+  // Extras = what comes with it besides the exam. "Optional" items cost more, so they don't count.
+  const extrasOf = p => /food safety made easy/i.test(p.company || '') ? 1
+    : typeof p.includes_book === 'string' ? p.includes_book.split(';').filter(x => x.trim() && !/optional/i.test(x)).length : 0;
+  const SORT = {
+    price: f => f.price,
+    closest: f => f.p._online ? Infinity : f.p.miles != null ? Number(f.p.miles) : Infinity,
+    soonest: f => f.dates.length ? (f.dates[0] - today) / DAY : f.appt !== null ? f.appt : Infinity,   // the "Next class" row
+    extras: f => -extrasOf(f.p)
+  };
+  // The Class location switch: that kind goes first, and the sort applies inside each group
+  const wrongPlace = f => A.mode !== 'online' && f.p._online ? 2 : A.mode === 'online' || A.pref === 'any' ? 0 : (A.pref === 'center' ? f.p.type === 'center' : f.p.comes_to_you) ? 0 : 1;
+  function sortList(list, by) {
+    const cmp = (x, y) => x === y ? 0 : x < y ? -1 : 1;
+    return list.slice().sort((a, b) => cmp(wrongPlace(a), wrongPlace(b)) || cmp(SORT[by](a), SORT[by](b)) || cmp(SORT.closest(a), SORT.closest(b)) || cmp(a.price, b.price));   // ties: lower price, then best match
+  }
+  // Slide each provider from its old spot to its new one
+  const spots = () => new Map($$('#results [data-col]').map(el => [el.dataset.col, el.getBoundingClientRect()]));
+  function slide(was) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    $$('#results [data-col]').forEach(el => {
+      const o = was.get(el.dataset.col), n = el.getBoundingClientRect();
+      if (!o || !n.width) return;
+      const dx = o.left - n.left, dy = el.matches('.pcard') ? o.top - n.top : 0;
+      if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-in-out' });
+    });
+  }
+  $$('#sortbar button').forEach(b => b.addEventListener('click', () => {
+    const was = spots();
+    sortBy = b.dataset.sort;
+    render();
+    slide(was);
+    mp('Compare Sort', { sort: sortBy });
+  }));
+  // Starts on their answer. Switching it changes that answer in place (summary line and lead form follow);
+  // tapping the lit side turns it off = no preference.
+  $$('#wherebar button').forEach(b => b.addEventListener('click', () => {
+    const was = spots();
+    A.pref = A.pref === b.dataset.where ? 'any' : b.dataset.where;
+    render();
+    slide(was);
+    mp('Compare Location', { location: A.pref });
+  }));
 
   /* ---------- table ---------- */
   function render() {
@@ -387,18 +512,47 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     const src = A.mode === 'online'
       ? PROVIDERS.filter(p => p.online && !isFsme(p)).map(asOnline).concat(Object.assign(asOnline(FSME_ONLINE), { _fsme: true, options: FSME_PKGS }))
       : PROVIDERS.filter(p => !p.online_only);
-    const ranked = rank(src.map(facts));
-    let list = ranked.slice(0, 5);
-    const fi = ranked.findIndex(f => f.p._fsme);
-    if (fi >= 5) list = ranked.slice(0, 4).concat(ranked[fi]);   // never ranked off the page
+    const by = sortBy && !(A.mode === 'online' && sortBy !== 'price' && sortBy !== 'extras') ? sortBy : A.mode === 'online' ? 'price' : 'soonest';
+    let list;
+    if (A.mode === 'online') {
+      const nat = src.concat(nationals().filter(n => !src.some(p => p.id === n.id)).map(asOnline)).filter(p => !(ZIP.rules && (p._fsme || p.no_rules)));
+      const ranked = rank(nat.map(facts));
+      list = ranked.slice(0, 5);
+      const fi = ranked.findIndex(f => f.p._fsme);
+      if (fi >= 5) list = ranked.slice(0, 4).concat(ranked[fi]);   // never ranked off the page
+    } else {
+      // 12/28/2026: the sort picks WHO shows, not just the order. 2 training centers; the other seats go to
+      // whichever instructors win on that sort. A provider with "pinned": true always keeps a seat (paid spot, for later).
+      const all = src.map(facts), ins = sortList(all.filter(f => !f.p.outside), by), pin = ins.filter(f => f.p.pinned);
+      const out = sortList(all.filter(f => f.p.outside), by).slice(0, Math.max(2, 5 - ins.length));   // centers also fill seats no instructor needs
+      list = pin.concat(ins.filter(f => !f.p.pinned)).slice(0, 5 - out.length).concat(out);
+      // Redrawn for another city: our online package is the online option; none or one instructor there = the nationals join the comparison
+      if (ZIP.place) {
+        if (!ZIP.rules) list = list.slice(0, 4).concat(facts(Object.assign(asOnline(FSME_ONLINE), { _fsme: true, options: FSME_PKGS, booking_url: FSME_CITY_URL })));
+        if (list.filter(f => !f.p._online).length < 2) list = list.concat(nationals().map(asOnline).map(facts)).slice(0, 5);
+      }
+    }
     const why = reasons(list);
-    $('#res-sub').textContent = 'You need it ' + WHEN_TXT[A.when] + ' and want ' + (A.mode === 'online' ? 'to study and test online, from anywhere' : PREF_TXT[A.pref]) + '.';
+    // Each provider keeps its own color when the order changes
+    const home = f => { const n = PROVIDERS.findIndex(p => p.id === f.p.id); return n < 0 ? -1 : n; };
+    const tint = new Map(list.slice().sort((a, b) => home(a) - home(b)).map((f, i) => [f, i]));
+    list = sortList(list, by);
+    $$('#sortbar button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.sort === by));
+      b.hidden = (A.mode === 'online' || !list.some(f => !f.p._online)) && ['soonest', 'closest'].includes(b.dataset.sort);   // online: everyone can start any day, from anywhere
+    });
+    $('#wherebar').hidden = A.mode === 'online' || !list.some(f => !f.p._online);
+    $$('#wherebar button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.where === A.pref)));
+    $('#sortnote').hidden = A.pref === 'any';
+    $('#sortnote').textContent = A.pref === 'any' ? '' : (A.pref === 'center' ? 'Training centers' : 'Classes that come to you') + ' first, then by ' + { price: 'price', soonest: 'soonest class', closest: 'closest to you', extras: 'extras included' }[by] + '.';
+    const col = (f, k) => ' data-col="' + k + ':' + esc(f.p.id) + '"';
+    $('#res-sub').textContent = 'You need it ' + WHEN_TXT[A.when] + (A.mode === 'online' ? ' and want to study and test online, from anywhere' : A.pref === 'any' ? ' and have no preference on where' : ' and want ' + PREF_TXT[A.pref]) + '.';
     const yes = t => '<span class="yes">' + t + '</span>', no = t => '<span class="no">' + t + '</span>';
     const rows = [
       ['Class calendar', f => miniCal(f)],
       ['Next class', f => {
         const bits = [];
-        if (f.appt !== null && !f.dates.length) bits.push(f.p._online ? 'Any day' : 'By appointment');
+        if (f.appt !== null && !f.dates.length) bits.push(f.p.set_dates ? 'See dates' : f.p._online ? 'Any day' : 'By appointment');
         if (f.dates.length) bits.push(fmt(f.dates[0]));
         return bits.join('<br>') || no('Ask');
       }],
@@ -410,23 +564,25 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
           ? f.p.includes_book.split(';').map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean) : []);
         return bits.length ? '<span class="incl">' + bits.map(esc).join(' + ') + '</span>' : no('Ask');
       }],
+      ['Location', f => f.p._online ? '<span class="loc">Online, from home</span>' : f.p.location ? '<span class="loc">' + esc(f.p.location) + (f.p.miles != null ? '<br><strong>' + Math.round(f.p.miles) + ' mi</strong> from ' + esc(ZIP.zip) : '') + '</span>' : no('Ask')],
       ['', f => '<div class="actions">' +
           ((f.p.booking_url || !f.p.outside) ? '<a class="btn btn--green" href="' + esc(go(f.p)) + '" target="_blank" rel="noopener"' + trk(f.p, 'book') + '>' + bookTxt(f.p) + '</a>' : '') +
           (f.p.phone ? '<a class="btn btn--line" href="tel:' + esc(f.p.phone.replace(/\D/g, '')) + '"' + trk(f.p, 'call') + '>Call</a><span class="phone">' + esc(f.p.phone) + '</span>' : '') +
           '</div>' + (f.p.outside ? '<p class="checked">Details last checked ' + fmt(parse(f.p.last_checked)) + '</p>' : '')]
     ];
     let h = '<thead><tr><th class="rowh"><div class="bestarrow" aria-hidden="true"><span>' + (list.length >= 5 ? 'Top 5 choices' : 'Your choices') + '</span><svg viewBox="0 0 120 40"><path d="M0 14h88V2l32 18-32 18V26H0z"/></svg></div></th>' + list.map((f, i) =>
-      '<th class="pc' + i + (i === 0 ? ' top' : '') + '"><div class="phd">' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
+      '<th' + col(f, 'h') + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '"><div class="phd">' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div></div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</th>').join('') + '</tr></thead><tbody>';
-    rows.forEach(([label, fn]) => {
-      h += '<tr><th class="rowh" scope="row">' + label + '</th>' + list.map((f, i) => '<td class="pc' + i + (i === 0 ? ' top' : '') + '">' + fn(f) + '</td>').join('') + '</tr>';
+    rows.forEach(([label, fn], ri) => {
+      if (label === 'Location' && A.mode === 'online') return;
+      h += '<tr><th class="rowh" scope="row">' + label + '</th>' + list.map((f, i) => '<td' + col(f, 'r' + ri) + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '">' + fn(f) + '</td>').join('') + '</tr>';
     });
-    h += '<tr class="detrow"><th class="rowh"></th>' + list.map((f, i) => '<td class="pc' + i + (i === 0 ? ' top' : '') + '"><button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></td>').join('') + '</tr>';
+    h += '<tr class="detrow"><th class="rowh"></th>' + list.map((f, i) => '<td' + col(f, 'd') + ' class="pc' + tint.get(f) + (i === 0 ? ' top' : '') + '"><button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></td>').join('') + '</tr>';
     $('#cmp').innerHTML = h + '</tbody>';
     // Phones (11/21/2026): the same providers as stacked cards, one per row, instead of narrow columns
     $('#pcards').innerHTML = list.map((f, i) =>
-      '<article class="pcard pc' + i + (i === 0 ? ' pcard--top' : '') + '">' +
+      '<article' + col(f, 'c') + ' class="pcard pc' + tint.get(f) + (i === 0 ? ' pcard--top' : '') + '">' +
       '<div class="pcard__head"><div>' + certPic(f) + '<div class="pname">' + esc(head(f.p)) + '</div><div class="ptype">' +
       esc(sub(f.p)) + '</div>' +
       (why.get(f) ? '<span class="why">' + esc(why.get(f)) + '</span>' : '') + '</div>' +
@@ -434,15 +590,91 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       '<div class="pcard__when"><span class="pcard__lbl">Next class</span> ' + rows[1][1](f) + '</div>' +
       rows[0][1](f) +
       '<div class="pcard__when"><span class="pcard__lbl">Included</span> ' + rows[3][1](f) + '</div>' +
-      '<div class="pcard__foot">' + rows[4][1](f) +
+      (A.mode === 'online' ? '' : '<div class="pcard__when"><span class="pcard__lbl">Location</span> ' + rows[4][1](f) + '</div>') +
+      '<div class="pcard__foot">' + rows[5][1](f) +
       '<button class="btn btn--line btn--xs pdet" data-det="' + esc(f.p.id) + '"' + trk(f.p, 'details') + '>Details</button></div>' +
       '</article>').join('');
+    drawNationals(new Set(list.map(f => f.p.id)));
     $$('[data-det]', $('#results')).forEach(b => b.addEventListener('click', () => details(list.find(f => f.p.id === b.dataset.det))));
     list.forEach((f, i) => {
       const k = [A.mode, A.when, A.pref, f.p.id].join('|');
       if (!shown.has(k)) { shown.add(k); mp('Compare Card Shown', { provider_id: f.p.id, rank: i + 1, online: !!f.p._online }); }
     });
   }
+
+  /* ---------- ZIP box (12/28/2026) ---------- */
+  const nationals = () => NATIONALS.map(n => n.name ? n : Object.assign({}, BUILT_IN.find(p => p.id === n.id) || {}, n)).filter(n => n.name && !(ZIP.rules && n.no_rules));
+  // The three national brands sit under every comparison, unless they're already in it
+  function drawNationals(have) {
+    const el = $('#nat'), list = (ZIP.rules ? [] : [Object.assign({ blurb: 'Official ServSafe exam at home with an online proctor, plus a free study app.' }, FSME_ONLINE)]).concat(nationals()).filter(n => !have.has(n.id));
+    el.hidden = A.mode === 'online' || !list.length;
+    el.innerHTML = '<h3>Rather do it online?</h3><p>Available in any ZIP code. Study and test from home.</p><ul>' + list.map(n =>
+      '<li><strong>' + esc(n.name) + '</strong><b>' + (n.online_price != null ? (n.id === 'fsme-online' ? 'From ' : '') + money(n.online_price) : 'See price') + '</b><span>' + esc(n.blurb) + '</span>' +
+      '<a class="btn btn--line" href="' + esc(go(asOnline(n))) + '" target="_blank" rel="noopener"' + trk(n, 'website') + '>' + (n.id === 'fsme-online' ? 'See packages' : 'See website') + '</a></li>').join('') + '</ul>';
+    if (!el.hidden) list.forEach(n => { const k = ['nat', ZIP.zip, n.id].join('|'); if (!shown.has(k)) { shown.add(k); mp('Compare Card Shown', { provider_id: n.id, national: true }); } });
+  }
+  // Instructors from the directory, merged with the hand-written cards (those keep their details; dates and miles are fresh)
+  function merge() {
+    const pool = new Map((ZIP.pool || []).map(p => [p.id, p]));
+    const base = BASE.filter(p => !ZIP.place || p.online_only || pool.has(p.id)).map(p => {
+      const n = pool.get(p.id), z = (String(p.location || '').match(/\b\d{5}\b/) || [])[0];
+      if (n) return Object.assign({}, p, { next_classes: n.next_classes, miles: n.miles, price: n.price != null ? n.price : p.price, location: n.flex ? '' : (n.city || p.location) });
+      return z && ZIP.near[z] != null ? Object.assign({}, p, { miles: ZIP.near[z] }) : p;
+    }).filter(p => !ZIP.pool || p.outside || p.online_only || pool.has(p.id));   // no class near this ZIP = not in this comparison
+    const known = new Set(base.map(p => p.id));
+    PROVIDERS = base.concat([...pool.values()].filter(p => !known.has(p.id)).map(p => ({
+      id: p.id, name: p.company ? p.person + ' (' + p.company + ')' : p.person, person: p.person, company: p.company, type: 'instructor', outside: false, phone: p.phone, booking_url: p.booking_url,
+      options: ['In-person classes'], location: p.flex ? 'A location near you or your business' : p.city, miles: p.miles, comes_to_you: p.flex, appointment_days: '', next_classes: p.next_classes, price: p.price,
+      class_hours: '', includes_exam: p.exam, includes_book: null, results: '', languages: p.languages, years: '', bio: p.bio, verified: p.verified, source: 'directory' })));
+  }
+  const note = (t, warn) => { const n = $('#zipnote'); n.textContent = t; n.classList.toggle('warn', !!warn); };
+  function relabel() {
+    const pl = ZIP.place, city = pl ? pl.city : HOME.city, st = pl ? pl.state_name : HOME.state_name;
+    const where = city ? 'in ' + city + (st ? ', ' + st : '') : 'near ' + ZIP.zip;
+    $('#h1').textContent = 'Compare ServSafe classes ' + where;
+    $('#res-eyebrow').textContent = 'Your matches ' + (city ? 'in ' + city : 'near ' + ZIP.zip);
+    $('#distnote').textContent = 'Distances are from ZIP ' + ZIP.zip + '.';
+    FSME_CITY_URL = pl ? pl.url : HOME.url; FSME_ONLINE.online_url = FSME_ONLINE.booking_url = FSME_CITY_URL;
+    $('#mq').hidden = !!pl; $('#other-home').style.display = pl ? 'none' : 'contents';
+    const o = $('#other-new'), n = ZIP.names; o.hidden = !pl;
+    if (pl) {
+      const fap = z => 'https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/?zip=' + z;
+      o.innerHTML = '<div class="head"><p class="eyebrow">Other options</p><h2>Don\'t see what you need?</h2></div>' + (n && n.list.length ? '<h3 class="fap-h" style="margin:14px 0">ServSafe proctors and instructors near ' + esc(ZIP.zip) + '</h3><ul class="fap">' + n.list.map(x =>
+        '<li><div><a href="' + fap(x.zip) + '"><strong>' + esc(x.name) + '</strong></a>' + (x.ok ? ' <span class="ok">Verified</span>' : '') + '</div><span>' + esc(x.line) + '</span></li>').join('') + '</ul>' : '') +
+        '<div class="btn-row" style="margin-top:16px"><a class="btn btn--line btn--lg" href="' + fap(ZIP.zip) + '">' + (n && n.total ? 'See all ' + n.total + ' and contact them' : 'Search Find a Proctor') + '</a></div>';
+    }
+  }
+  let turn = 0;
+  async function setZip(zip, typed) {
+    if (!/^\d{5}$/.test(zip)) { note('Enter a 5-digit ZIP code.', true); return; }
+    const me = ++turn, btn = $('#zipbar button'), near = BASE.map(p => (p.outside && String(p.location || '').match(/\b\d{5}\b/) || [])[0]).filter(Boolean).join(',');
+    btn.disabled = true; if (typed) note('Looking near ' + zip + '…');
+    let r = null;
+    try { r = await fetchPool(POOL_URL + '&city=' + CITY_KEY + '&zip=' + zip + '&near=' + near, zip); } catch (e) {}
+    if (me !== turn) return;
+    btn.disabled = false;
+    if (!r || !r.ok) {
+      if (typed) note(r && r.error === 'zip' ? 'We don\'t recognize that ZIP code. Check it and try again.' : 'That didn\'t load. Please try again in a minute.', true);
+      return;
+    }
+    if (typed) mp('Compare ZIP', { zip, result: r.show, place: r.place ? (r.place.city || 'none') + ', ' + r.place.state : r.label || HOME.city + ', ' + HOME.state, instructors: (r.pool || []).length });
+    if (r.show === 'page') { note('Taking you to ' + r.label + '…'); setTimeout(() => goTo(r.url), 700); return; }
+    Object.assign(ZIP, { zip, place: r.show === 'redraw' ? r.place : null, rules: !!r.rules, pool: r.pool || [], near: r.near || {}, names: r.names || null });
+    $('#zip').value = zip;
+    merge(); relabel();
+    if (typed) {
+      const city = ZIP.place && ZIP.place.city;
+      if (ZIP.rules) note('Your area has its own food manager rules. Check with your health department before you buy a class or exam.', true);
+      else if (r.far) note('No classes posted within 50 miles of ' + zip + ' yet. These are the closest.');
+      else if (r.show === 'redraw' && !ZIP.pool.length) note('No local classes posted near ' + zip + ' yet. These options work from anywhere.');
+      else if (r.show === 'redraw' && !r.close) note('No classes posted within 50 miles of ' + zip + ' yet. The closest are near ' + city + ', ' + r.miles + ' miles away.');
+      else note('');
+    }
+    if (!$('#results').hidden) { const was = spots(); render(); slide(was); }
+  }
+  const fetchPool = (url, zip) => window.__preview ? window.__preview(zip) : fetch(url).then(x => x.ok ? x.json() : null);
+  const goTo = url => { location.href = url; };
+  $('#zipbar').addEventListener('submit', e => { e.preventDefault(); setZip($('#zip').value.trim(), true); });
 
   /* ---------- Class details popup ---------- */
   const dlg = $('#dlg');
@@ -453,7 +685,7 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     const p = f.p, li = t => '<li>' + t + '</li>';
     const opts = (p.options || []).map(o => li(esc(o)));
     const facts = [
-      p._online ? oxOf(p).map(k => OX[k].where).join('; or ') : p.comes_to_you ? 'A location near you or your business' : p.location ? esc(p.location) : '',
+      p._online ? oxOf(p).map(k => OX[k].where).join('; or ') : p.comes_to_you && !p.location ? 'A location near you or your business' : p.location ? esc(p.location) : '',
       p.comes_to_you && !p._online ? 'Request a class date &amp; location' : '',
       Number.isFinite(f.price) ? 'Price: ' + money(f.price) : '',
       p.class_hours ? 'Class length: ' + esc(p.class_hours) + ' hours' : '',
@@ -487,13 +719,16 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
       return '<div class="mc mc--none">' + (f.p._online ? '<p>' + oxOf(f.p).map(k => OX[k].cell).join('<br>or ') + '</p>' : (f.appt !== null ? '<p>Schedules by appointment</p>' : '') + btn) + '</div>';
     }
     const on = new Set(f.dates.map(key));
-    const start = new Date(today.getTime() - today.getDay() * DAY);   // Sunday of this week
-    const end = new Date(start.getTime() + 20 * DAY);
+    const sunday = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+    const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    let start = sunday(today);   // Sunday of this week
+    if (f.dates[0] > plus(start, 20)) start = sunday(f.dates[0]);   // 12/18/2026: first class is further out, so open on that week
+    const end = plus(start, 20);
     const m1 = start.toLocaleDateString('en-US', { month: 'short' }), m2 = end.toLocaleDateString('en-US', { month: 'short' });
     let g = '<div class="mc"><div class="mc__m">' + (m1 === m2 ? m1 : m1 + ' – ' + m2) + '</div><div class="mc__g">' +
       ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(w => '<span class="mc__w">' + w + '</span>').join('');
     for (let i = 0; i < 21; i++) {
-      const d = new Date(start.getTime() + i * DAY), k = key(d);
+      const d = plus(start, i), k = key(d);
       const cls = ['mc__d'];
       if (d < today) cls.push('mc__d--past');
       if (k === key(today)) cls.push('mc__d--today');
@@ -515,6 +750,9 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     setTimeout(() => t.remove(), 7000);
   }
 
+  // Start on this city's downtown ZIP, or on ?zip= when they were sent here from another city's page
+  { const z = new URLSearchParams(location.search).get('zip') || ''; setZip(/^\d{5}$/.test(z) ? z : HOME.zip, false); }
+
   // shortcut link: ?answers=person,asap,any jumps straight to results
   const pre = (new URLSearchParams(location.search).get('answers') || '').split(',');
   if (pre[0] === 'online' && WINDOW[pre[1]]) { [A.mode, A.when, A.pref] = ['online', pre[1], 'any']; view('results', true); }
@@ -527,10 +765,10 @@ const LEAD_URL = 'https://foodsafetymadeeasy.com/provider-direct/';
     // 11/24/2026: the feed doesn't carry the online fields yet, so Online students saw no matches once it loaded.
     // Keep each provider's online details from the built-in list, and keep online-only listings (ServSafe) the feed doesn't have.
     const OKEYS = ['online', 'online_only', 'online_price', 'online_url', 'online_exam', 'online_hours'];
-    const base = new Map(PROVIDERS.map(p => [p.id, p]));
+    const base = new Map(BUILT_IN.map(p => [p.id, p]));
     list.forEach(p => { const b = base.get(p.id); if (b && p.online == null) OKEYS.forEach(k => { if (p[k] == null && b[k] != null) p[k] = b[k]; }); });
-    PROVIDERS.forEach(b => { if (b.online_only && !list.some(p => p.id === b.id)) list.push(b); });
-    PROVIDERS = list;
+    BUILT_IN.forEach(b => { if (b.online_only && !list.some(p => p.id === b.id)) list.push(b); });
+    BASE = list; merge();
     if (!$('#results').hidden) render();
   }).catch(() => {});
 
