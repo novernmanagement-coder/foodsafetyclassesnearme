@@ -62,7 +62,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
 <div class="bar">
   <form id="zf" novalidate><label for="zip">ZIP</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="46204"><button class="go">Update</button><span id="zc">Indianapolis, IN</span></form>
   <div class="sb" role="group" aria-label="Sort by"><span>Sort by</span><div class="chips">
-    <button type="button" data-s="closest">Closest to me</button><button type="button" data-s="person">In person</button><button type="button" data-s="center">Training center</button><button type="button" data-s="online">Online</button><button type="button" data-s="cost">Cost</button></div></div>
+    <button type="button" data-s="cost">Cost</button><button type="button" data-s="closest">Closest to me</button><button type="button" data-s="person">In person</button><button type="button" data-s="center">Training center</button><button type="button" data-s="online">Online</button></div></div>
   <p class="note" id="note" aria-live="polite"></p>
 </div>
 <div class="rows" id="rows"></div>
@@ -82,7 +82,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
   const away = d => Math.round((day(d) - now) / 864e5), fmt = d => day(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
   const coming = p => (p.dates || []).filter(d => away(d) > 0).sort();
   const and = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  let zip = '46204', by = 'closest';
+  let zip = '46204', by = 'cost';
 
   /* The opening line: the strongest TRUE thing about them, in this order. Two in a row never open the same way if there is another choice. */
   function openers(p) {
@@ -165,7 +165,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     }).join('');
     last = '';
     $('#oh').hidden = $('#oth').hidden = !left.length; $('#all').hidden = on;
-    $('#sw').textContent = on ? 'Rather take a class in person?' : 'Rather do it all online?'; $('#sw').dataset.go = on ? 'closest' : 'online';
+    $('#sw').textContent = on ? 'Rather take a class in person?' : 'Rather do it all online?'; $('#sw').dataset.go = on ? 'cost' : 'online';
     $('#oth').innerHTML = left.concat(PEOPLE).map(p => { const o = pick(p, last); last = o[0]; return '<li><a href="' + (p.url || FAP + p.zip) + '"' + (p.url ? ' target="_blank" rel="noopener"' : '') + '>' + esc(p.name) + '</a><span><strong>' + esc(o[1]) + '</strong> ' + esc(p.short || p.rest) + (p.price != null ? ' ' + (p.fr ? 'From ' : '') + money(p.price) + '.' : '') + '</span></li>'; }).join('');
     document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === by));
     if (was.size && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.querySelectorAll('.row').forEach(r => {
