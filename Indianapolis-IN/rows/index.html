@@ -37,7 +37,8 @@ h1{font-size:38px;line-height:1.15}.lead{font-size:18px;line-height:1.55;color:#
 .oth li{display:grid;grid-template-columns:150px 110px 1fr;gap:4px 16px;padding:12px 0;border-bottom:1px solid #EDF0F2;font-size:15.5px;line-height:1.5}.oth em{font-style:normal;color:#5B6770}.oth li span{color:#3A444B}
 @media(max-width:700px){.oth li{grid-template-columns:auto 1fr}.oth li span{grid-column:1/3}}
 .note{flex-basis:100%;font-weight:500;color:#3A444B}.note:empty{display:none}
-.bar .sb[hidden],.chips button[hidden],#sw[hidden]{display:none}
+#none{font-weight:500;color:#3A444B}#none a{font-weight:600;color:#1F7A4D}
+#none[hidden],.bar .sb[hidden],.chips button[hidden],#sw[hidden]{display:none}
 .rows{display:flex;flex-direction:column;gap:20px}.row{background:#fff}a.ph{text-decoration:none}
 
 .s strong{color:#1C2226;font-weight:700}.oth li strong{font-weight:600;color:#1C2226}
@@ -61,7 +62,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
 <div class="head"><p class="eyebrow">ServSafe Food Manager &middot; Indianapolis, IN</p><h1>The Top ServSafe Classes in Indianapolis</h1></div>
 <p class="lead">Compare the providers who can get you certified, on price, distance and what's included.</p>
 <div class="bar">
-  <form id="zf" novalidate><label for="zip">ZIP</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="46204"><button class="go">Update</button><span id="zc">Indianapolis, IN</span></form>
+  <form id="zf" novalidate><label for="zip">ZIP</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="46204"><button class="go">Update</button><span id="zc">Indianapolis, IN</span><span id="none" hidden>No in-person options found. <a href="https://foodsafetymadeeasy.com/find-a-proctor-or-instructor/" target="_blank" rel="noopener">See Find a Proctor &rarr;</a></span></form>
   <div class="sb" role="group" aria-label="Sort by"><span>Sort by</span><div class="chips">
     <button type="button" data-s="cost">Cost</button><button type="button" data-s="closest">Closest to me</button><button type="button" data-s="person">In person</button><button type="button" data-s="center">Training center</button><button type="button" data-s="online">Online</button></div></div>
   <p class="note" id="note" aria-live="polite"></p>
@@ -165,6 +166,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     const has = k => LOCAL.some(p => p.kind === k), show = { closest: LOCAL.length > 0, person: has('person'), center: has('center'), online: LOCAL.length > 0, cost: true };
     if (!show[by]) by = 'cost';
     document.querySelectorAll('[data-s]').forEach(b => b.hidden = !show[b.dataset.s]);
+    $('#none').hidden = LOCAL.length > 0; $('#none a').href = FAP + zip;
     $('#sw').hidden = $('.sb').hidden = !LOCAL.length;   // all online: nothing to sort between
   }
   function draw() {
