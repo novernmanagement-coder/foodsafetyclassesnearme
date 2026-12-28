@@ -397,7 +397,7 @@ const NATIONALS = [
     return {
       p, dates, inWin, appt, soonest,
       count: inWin.length + (appt !== null && appt <= win ? 99 : 0), // by appointment = always available
-      miles: p.miles == null || p.comes_to_you ? Infinity : Number(p.miles), price: p.price == null ? Infinity : Number(p.price), years: Number(p.years) || 0,
+      miles: p.miles == null ? Infinity : Number(p.miles), price: p.price == null ? Infinity : Number(p.price), years: Number(p.years) || 0,
       sameDay: /same/i.test(p.results || '')
     };
   }
@@ -422,7 +422,7 @@ const NATIONALS = [
     return [base[0], ...extra, ...base.slice(1), 'soonest', 'miles', 'price', 'hours', 'years', 'sameDay'].filter((a, i, l) => l.indexOf(a) === i);
   }
 
-  const rv = (k, f) => k === 'miles' && f.p.comes_to_you ? 0 : ATTR[k].v(f);
+  const rv = (k, f) => ATTR[k].v(f);   // same miles as the card shows, so the badge and the sort always agree
   function rank(list) {
     const keys = plan();
     return list.slice().sort((a, b) => {
@@ -634,12 +634,16 @@ const NATIONALS = [
     if (!el.hidden) list.forEach(n => { const k = ['nat', ZIP.zip, n.id].join('|'); if (!shown.has(k)) { shown.add(k); mp('Compare Card Shown', { provider_id: n.id, national: true }); } });
   }
   // Instructors from the directory, merged with the hand-written cards (those keep their details; dates and miles are fresh)
+  // Where each training center's classes are, as ZIPs, so the distance is always from the student's ZIP.
+  // Normally the ZIP in the location text. A center that moves around lists a ZIP per class date here.
+  const CLASS_ZIPS = { 'hospitality-indiana': { '2027-01-13': '46032', '2027-01-25': '46208' } };
+  const centerZips = p => CLASS_ZIPS[p.id] ? Object.keys(CLASS_ZIPS[p.id]).filter(d => parse(d) >= today).map(d => CLASS_ZIPS[p.id][d]) : (String(p.location || '').match(/\b\d{5}\b/g) || []).slice(0, 1);
   function merge() {
     const pool = new Map((ZIP.pool || []).map(p => [p.id, p]));
     const base = BASE.filter(p => !ZIP.place || p.online_only || pool.has(p.id)).map(p => {
-      const n = pool.get(p.id), z = (String(p.location || '').match(/\b\d{5}\b/) || [])[0];
+      const n = pool.get(p.id), away = centerZips(p).map(z => ZIP.near[z]).filter(m => m != null);
       if (n) return Object.assign({}, p, { next_classes: n.next_classes, miles: n.miles, price: n.price != null ? n.price : p.price, location: n.flex ? 'A location near you or your business' : (n.city || p.location) });
-      return z && ZIP.near[z] != null ? Object.assign({}, p, { miles: ZIP.near[z] }) : p;
+      return Object.assign({}, p, { miles: away.length ? Math.min(...away) : ZIP.pool ? null : p.miles });   // can't work it out for this ZIP: show no distance, never the old one
     }).filter(p => !ZIP.pool || p.outside || p.online_only || pool.has(p.id));   // no class near this ZIP = not in this comparison
     const known = new Set(base.map(p => p.id));
     PROVIDERS = base.concat([...pool.values()].filter(p => !known.has(p.id)).map(p => ({
@@ -678,7 +682,7 @@ const NATIONALS = [
   // answers 'ok', 'bad' (not a real ZIP), 'down' (lookup failed) or '' (leaving, or a newer ZIP took over)
   async function setZip(zip, typed) {
     if (!/^\d{5}$/.test(zip)) { note('Enter a 5-digit ZIP code.', true); return 'bad'; }
-    const me = ++turn, btn = $('#zipbar button'), near = BASE.map(p => (p.outside && String(p.location || '').match(/\b\d{5}\b/) || [])[0]).filter(Boolean).join(',');
+    const me = ++turn, btn = $('#zipbar button'), near = BASE.filter(p => p.outside).flatMap(centerZips).join(',');
     btn.disabled = true; if (typed) note('Looking near ' + zip + '…');
     let r = null;
     try { r = await fetchPool(POOL_URL + '&city=' + CITY_KEY + '&zip=' + zip + '&near=' + near, zip); } catch (e) {}
