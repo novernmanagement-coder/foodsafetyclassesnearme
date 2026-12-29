@@ -178,7 +178,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     return (p, used) => {
       const pro = [], con = [], mi = comes(p) ? null : p.miles, local = p.kind !== 'online', extra = p.checks.filter(x => x !== 'Exam');
       if (p.price != null && full(p) === lo && lo !== hi) pro.push((tie(P, lo) ? 'Tied for the lowest price' : 'Lowest price') + (p.voucher ? ', even with the voucher' : ''));
-      if (comes(p)) pro.push(p.only ? 'Comes to you' : 'Comes to you or a location near you');
+      if (comes(p)) pro.push(p.meet || (p.only ? 'Comes to you' : 'Comes to you or a location near you'));
       if (mi != null && mi === nr && nr !== fr) pro.push(trav ? 'Shortest drive' : 'Closest to you');
       if (p.checks.length) pro.push('Includes ' + and(p.checks.map(low1)));
       if (local && p.url && !p.url.startsWith(FAP) && !/linkedin|facebook|instagram/i.test(p.url)) pro.push(p.site || 'Choose a class on website');   // website = bookable (Gerry 12/28/2026): a booking page or a way to get in touch
