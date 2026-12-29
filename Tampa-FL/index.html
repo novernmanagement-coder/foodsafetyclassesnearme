@@ -312,7 +312,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     b.disabled = false; b.textContent = 'Send message';
     if (!r || !r.ok) { er.textContent = r && r.error ? r.error : 'That didn\'t go through.' + call; return; }
     $('#cot').textContent = who.person + ' has your message and will reply to ' + v('email') + '.' + (who.phone ? ' Want an answer sooner? Call ' + who.phone + '.' : '');
-    mp('Compare Message', { provider_id: who.id }); lead(); cf.elements.msg.value = ''; cf.hidden = true; $('#cok').hidden = false;
+    mp('Compare Message', { provider_id: who.id, student: v('name') }); lead(); cf.elements.msg.value = ''; cf.hidden = true; $('#cok').hidden = false;
   });
   /* Mixpanel: same event names as the first comparison page, so the providers' numbers keep adding up. layout = rows */
   const seen = new Set(), vid = (() => { let v = ''; try { v = localStorage.getItem('fscnm_vid') || ''; } catch (e) {}
