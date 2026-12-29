@@ -138,6 +138,54 @@
    ],
    "url": "https://fsatraining.com/food-manager-certification-orlando-fl/",
    "phone": "(888) 372-3232"
+  },
+  {
+   "id": "mark-bakos",
+   "same": "FSME-TX-00352",
+   "st": "PA",
+   "setdates": 1,
+   "name": "Mark Bakos and Associates",
+   "person": "Mark Bakos",
+   "pic": "https://foodsafetymadeeasy.com/wp-content/uploads/2026/12/MARK-BAKOS-PICTURE.png",
+   "kind": "center",
+   "zips": [
+    "18106",
+    "18015"
+   ],
+   "miles": null,
+   "price": 169,
+   "open": "One-day class, 8 am to 2 pm.",
+   "rest": "Held at hotels in Allentown and Bethlehem, with the exam included. Mark Bakos brings more than 35 years of professional hospitality experience to food safety education.",
+   "checks": [
+    "Exam",
+    "Digital study guide",
+    "Practice exams"
+   ],
+   "url": "https://mbakosassociates.com/class-registration/allentown/",
+   "phone": "(570) 344-7704"
+  },
+  {
+   "id": "safeserve-metro",
+   "st": "PA",
+   "name": "SafeServe Metro",
+   "kind": "center",
+   "zip": "18018",
+   "miles": null,
+   "price": 209,
+   "langs": [
+    "English",
+    "Spanish"
+   ],
+   "open": "Study online, then review and test in one day.",
+   "rest": "The review and exam are held at their Bethlehem office, with the online course and the exam included.",
+   "checks": [
+    "Exam",
+    "Online course",
+    "Practice exams",
+    "Food safety manual"
+   ],
+   "url": "https://safeservemetro.com/enrollhere",
+   "phone": "(610) 810-1178"
   }
  ],
  "online": [
@@ -260,6 +308,18 @@
   "FSME-FL-00011": {
    "come": 1,
    "only": 1
+  },
+  "FSME-PA-00084": {
+   "price": 268.7,
+   "years": "10",
+   "setdates": 1,
+   "checks": [
+    "Exam",
+    "Book"
+   ]
+  },
+  "FSME-PA-00153": {
+   "name": "Mallory Taylor"
   }
  },
  "local": [

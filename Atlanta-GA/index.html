@@ -287,7 +287,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
     document.querySelectorAll('[data-in]').forEach(s => s.hidden = r.state !== HOME.st);   // the local name list and city strip belong to this page's state
     zip = z; cityKey = r.city ? r.city.replace(/ /g, '-') + '-' + r.state : r.state; const here = r.city ? r.city + ', ' + r.state : r.state + ' ' + z;
     const near = CENTERS.map(p => { const a = spots(p).map(s => r.near[s]).filter(m => m != null); return Object.assign({}, p, { miles: a.length ? Math.min(...a) : null }); });
-    LOCAL = r.people.map(person).concat(near.filter(p => p.st === r.state && (p.miles == null || p.miles <= 50)));
+    LOCAL = r.people.map(person).concat(near.filter(p => p.st === r.state && (p.miles == null || p.miles <= 50) && !(p.same && r.people.some(x => x.id === p.same))));
     ONLINE[0].url = r.url;
     $('h1').textContent = 'The Top ServSafe Classes ' + (r.city ? 'in ' + r.city : 'near ' + z); $('.eyebrow').textContent = 'ServSafe Food Manager \u00b7 ' + here;
     document.title = 'The Top ServSafe Classes ' + (r.city ? 'in ' + here : 'near ' + here) + ' | Compare Price and Distance';
