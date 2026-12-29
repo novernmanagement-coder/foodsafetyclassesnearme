@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* 12/28/2026: ?nocount=1 on any page = don't count this browser (Google Analytics, Google Ads, Mixpanel). ?nocount=0 turns counting back on. */
+window.FSCNM_OFF = (function () { var m = /[?&]nocount=([01])/.exec(location.search), k = 'fscnm_nocount', on = m ? m[1] === '1' : false; try { if (m) { on ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } else on = localStorage.getItem(k) === '1'; } catch (e) {} return on; })();
+if (window.FSCNM_OFF) window['ga-disable-G-7LZJPMG119'] = window['ga-disable-AW-18468649525'] = true;</script>
 <!-- Google tag (gtag.js) 11/24/2026 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7LZJPMG119"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){ if (window.FSCNM_OFF) return; dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-7LZJPMG119');
   gtag('config', 'AW-18468649525');   // Google Ads (12/5/2026): FSCNM lead conversions
@@ -55,7 +58,7 @@ input{font:400 16px Inter,sans-serif;color:#1C2226;padding:12px;border:1.5px sol
   if (!zip || !ids.length) { $('#h').textContent = 'Pick your ZIP code first'; $('#f').hidden = true; return; }
   if (s.where) $('#h').textContent = 'Get your ' + (ids.length === 5 ? 'top 5' : 'list of') + ' ServSafe classes ' + s.where;
   if (s.names && s.names.length === ids.length) { s.names.forEach(n => { const li = document.createElement('li'); li.textContent = n; $('#names').append(li); }); $('#names').hidden = false; }
-  function mp(event) { try {
+  function mp(event) { if (window.FSCNM_OFF) return; try {
     let v = ''; try { v = localStorage.getItem('fscnm_vid') || ''; } catch (e) {}
     const body = 'data=' + encodeURIComponent(JSON.stringify([{ event, properties: { token: 'f0e26131548137dd7fb8522bd6b88536', distinct_id: v || 'fscnm-list', time: Date.now(), $insert_id: Math.random().toString(36).slice(2) + Date.now().toString(36), site: 'fscnm', layout: 'rows', zip } }]));
     fetch('https://api-js.mixpanel.com/track/?ip=1', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });

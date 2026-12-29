@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* 12/28/2026: ?nocount=1 on any page = don't count this browser (Google Analytics, Google Ads, Mixpanel). ?nocount=0 turns counting back on. */
+window.FSCNM_OFF = (function () { var m = /[?&]nocount=([01])/.exec(location.search), k = 'fscnm_nocount', on = m ? m[1] === '1' : false; try { if (m) { on ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } else on = localStorage.getItem(k) === '1'; } catch (e) {} return on; })();
+if (window.FSCNM_OFF) window['ga-disable-G-7LZJPMG119'] = window['ga-disable-AW-18468649525'] = true;</script>
 <!-- Google tag (gtag.js) 11/24/2026 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7LZJPMG119"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){ if (window.FSCNM_OFF) return; dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-7LZJPMG119');
 </script>

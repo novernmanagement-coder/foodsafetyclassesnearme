@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* 12/28/2026: ?nocount=1 on any page = don't count this browser (Google Analytics, Google Ads, Mixpanel). ?nocount=0 turns counting back on. */
+window.FSCNM_OFF = (function () { var m = /[?&]nocount=([01])/.exec(location.search), k = 'fscnm_nocount', on = m ? m[1] === '1' : false; try { if (m) { on ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } else on = localStorage.getItem(k) === '1'; } catch (e) {} return on; })();
+if (window.FSCNM_OFF) window['ga-disable-G-7LZJPMG119'] = window['ga-disable-AW-18468649525'] = true;</script>
 <!-- Google tag (gtag.js) 11/24/2026 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7LZJPMG119"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){ if (window.FSCNM_OFF) return; dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-7LZJPMG119');
   gtag('config', 'AW-18468649525');   // Google Ads (12/5/2026): FSCNM lead conversions
@@ -314,6 +317,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
   const seen = new Set(), vid = (() => { let v = ''; try { v = localStorage.getItem('fscnm_vid') || ''; } catch (e) {}
     if (!v) { v = 'fscnm-' + Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('fscnm_vid', v); } catch (e) {} } return v; })();
   function mp(event, props) {
+    if (window.FSCNM_OFF) return;
     try {
       const body = 'data=' + encodeURIComponent(JSON.stringify([{ event, properties: Object.assign({ token: 'f0e26131548137dd7fb8522bd6b88536', distinct_id: vid, time: Date.now(), $insert_id: Math.random().toString(36).slice(2) + Date.now().toString(36), site: 'fscnm', layout: 'rows', city: cityKey, zip, sort: by }, props) }]));
       const url = 'https://api-js.mixpanel.com/track/?ip=1';
