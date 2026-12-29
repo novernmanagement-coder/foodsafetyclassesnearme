@@ -208,7 +208,7 @@ small.vx{display:block;margin-top:2px;font-size:14px;color:#5B6770}
   const comes = p => !!p.come && p.miles != null, drive = p => comes(p) ? -1 : num(p.miles);
   /* Everybody is compared on the full cost to get certified: class plus the exam voucher if it's extra. */
   const full = p => p.price == null ? null : p.price + (p.voucher || 0);
-  const FIRST = { person: p => p.kind !== 'online', center: p => p.kind === 'center', online: p => p.kind === 'online' };
+  const FIRST = { person: p => p.kind === 'person', center: p => p.kind === 'center', online: p => p.kind === 'online' };
   function order(list) {
     return list.slice().sort((a, b) => (by === 'online' ? 0 : cmp(a.kind === 'online', b.kind === 'online')) || (FIRST[by] ? cmp(!FIRST[by](a), !FIRST[by](b)) : 0) ||
       (by === 'cost' || by === 'online' ? cmp(num(full(a)), num(full(b))) || cmp(!a.preferred, !b.preferred) : cmp(drive(a), drive(b))) || cmp(drive(a), drive(b)) || cmp(!a.preferred, !b.preferred) || cmp(num(a.miles), num(b.miles)));
