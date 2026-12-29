@@ -60,7 +60,7 @@ input{font:400 16px Inter,sans-serif;color:#1C2226;padding:12px;border:1.5px sol
   if (s.names && s.names.length === ids.length) { s.names.forEach(n => { const li = document.createElement('li'); li.textContent = n; $('#names').append(li); }); $('#names').hidden = false; }
   function mp(event) { if (window.FSCNM_OFF) return; try {
     let v = ''; try { v = localStorage.getItem('fscnm_vid') || ''; } catch (e) {}
-    const body = 'data=' + encodeURIComponent(JSON.stringify([{ event, properties: { token: 'f0e26131548137dd7fb8522bd6b88536', distinct_id: v || 'fscnm-list', time: Date.now(), $insert_id: Math.random().toString(36).slice(2) + Date.now().toString(36), site: 'fscnm', layout: 'rows', zip } }]));
+    const body = 'data=' + encodeURIComponent(JSON.stringify([{ event, properties: { token: 'f0e26131548137dd7fb8522bd6b88536', distinct_id: v || 'fscnm-list', time: Date.now(), $insert_id: Math.random().toString(36).slice(2) + Date.now().toString(36), site: 'fscnm', layout: 'rows', zip, providers: (s.names || []).join(', ') } }]));
     fetch('https://api-js.mixpanel.com/track/?ip=1', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
   } catch (e) {} }
   $('#f').addEventListener('submit', async e => { e.preventDefault();
