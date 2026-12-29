@@ -247,6 +247,28 @@
    ],
    "url": "https://serveitupsafe.com/food-manager/",
    "phone": "(813) 781-8884"
+  },
+  {
+   "id": "mjp-food-safety",
+   "same": "FSME-IL-00149",
+   "st": "IN",
+   "name": "MJP Food Safety & Training",
+   "person": "Mary Pyle",
+   "kind": "person",
+   "zip": "46307",
+   "miles": null,
+   "come": 1,
+   "price": 160,
+   "open": "Study online, test in person.",
+   "rest": "Take the online study course on your own time, then take the exam in person at a library, café or other public spot by appointment. Serves Lake County and parts of Porter County.",
+   "site": "Book your exam on website",
+   "con": "No live class, you study on your own",
+   "checks": [
+    "Exam",
+    "Online study course",
+    "Practice materials"
+   ],
+   "url": "https://mjpfoodsafety.com/"
   }
  ],
  "online": [
