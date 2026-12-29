@@ -186,6 +186,67 @@
    ],
    "url": "https://safeservemetro.com/enrollhere",
    "phone": "(610) 810-1178"
+  },
+  {
+   "id": "sms-tampa",
+   "st": "FL",
+   "setdates": 1,
+   "name": "Sustainability Management Services",
+   "kind": "center",
+   "zip": "33612",
+   "miles": null,
+   "price": 158,
+   "open": "4-hour class.",
+   "rest": "Held at a hotel near Busch Gardens, with online study materials, a practice exam and the exam included.",
+   "checks": [
+    "Exam",
+    "Online study materials",
+    "Practice exam"
+   ],
+   "url": "https://www.sustainabilitymanagementservices.com/pricing-packages/p/food-manager-public-instructor-lead-class-with-proctored-exam",
+   "phone": "(321) 300-3678"
+  },
+  {
+   "id": "fsa-tampa",
+   "st": "FL",
+   "setdates": 1,
+   "name": "FSA Training",
+   "kind": "center",
+   "zip": "33647",
+   "miles": null,
+   "price": 168,
+   "years": "19",
+   "open": "5-hour class.",
+   "rest": "Held at a hotel in Tampa Palms, with a study guide, a practice exam and the exam included.",
+   "checks": [
+    "Exam",
+    "Study guide",
+    "Practice exam"
+   ],
+   "url": "https://fsatraining.com/food-manager-certification-tampa-fl/",
+   "phone": "(888) 372-3232"
+  },
+  {
+   "id": "serve-it-up-tampa",
+   "st": "FL",
+   "setdates": 1,
+   "name": "Serve It Up Safe",
+   "kind": "center",
+   "zips": [
+    "33619",
+    "33770"
+   ],
+   "miles": null,
+   "price": 159,
+   "open": "4-hour class.",
+   "rest": "Held at hotels in Tampa and Largo, with the exam on a computer right after class.",
+   "checks": [
+    "Exam",
+    "Study materials",
+    "Same-day results"
+   ],
+   "url": "https://serveitupsafe.com/food-manager/",
+   "phone": "(813) 781-8884"
   }
  ],
  "online": [
